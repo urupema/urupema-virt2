@@ -30,6 +30,27 @@ open source applications such as oVirt, OpenStack and virt-manager.
 QEMU as a whole is released under the GNU General Public License,
 version 2. For full licensing details, consult the LICENSE file.
 
+Leandro vhost-user-NVRM integration
+===================================
+
+The Leandro source is included directly under ``contrib/leandro`` in this
+checkout. It is maintained alongside QEMU here and does not need a separate
+submodule checkout. Its Rust backend can be built with the optional Meson
+target ``ninja -C build leandro-build`` after configuring QEMU with vhost-user
+support. ``ninja -C build leandro-check`` runs Leandro's checks.
+
+At runtime, start ``vhost-user-nvrm --nvrm /run/leandro/nvrm.sock`` and attach
+the generic QEMU vhost-user PCI device with VirtIO ID 60, two queues of 256
+entries, and the same socket:
+
+.. code-block:: shell
+
+  -chardev socket,id=nvrm,path=/run/leandro/nvrm.sock \
+  -device vhost-user-test-device-pci,chardev=nvrm,virtio-id=60,num_vqs=2,vq_size=256
+
+This uses QEMU's generic development device. The Leandro backend and guest
+module retain their component license notices; see ``contrib/leandro/LICENSES.md``.
+
 
 Documentation
 =============

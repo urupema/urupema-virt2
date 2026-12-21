@@ -141,6 +141,25 @@ if have_rust
       native: true, language: 'rust')
 endif
 
+# Optional developer targets for the Leandro vhost-user-NVRM submodule.
+# The external workspace keeps its own toolchain and license boundaries, and
+# is not part of QEMU's default build.
+leandro_root = meson.project_source_root() / 'contrib/leandro'
+if fs.is_file(leandro_root / 'Cargo.toml')
+  leandro_cargo = find_program('cargo', required: false)
+  if leandro_cargo.found()
+    run_target('leandro-build',
+      command: [leandro_cargo, 'build', '--locked', '--package', 'vhost-user-nvrm', '--release',
+                '--manifest-path', leandro_root / 'Cargo.toml'])
+
+    leandro_bash = find_program('bash', required: false)
+    if leandro_bash.found()
+      run_target('leandro-check',
+        command: [leandro_bash, leandro_root / 'tools/check.sh'])
+    endif
+  endif
+endif
+
 dtrace = not_found
 stap = not_found
 if 'dtrace' in get_option('trace_backends')
