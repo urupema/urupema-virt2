@@ -32,7 +32,6 @@
 #include "system/ramlist.h"
 #include "system/runstate.h"
 #include "system/system.h"
-#include "hw/s390x/storage-keys.h"
 
 /*
  * QMP query for enabled and present accelerators
@@ -104,21 +103,9 @@ CpuDefinitionInfoList *qmp_query_cpu_definitions(Error **errp)
     case SYS_EMU_TARGET_I386:
     case SYS_EMU_TARGET_X86_64:
         return qmp_query_i386_cpu_definitions(errp);
-    case SYS_EMU_TARGET_LOONGARCH64:
-        return qmp_query_loongarch_cpu_definitions(errp);
-    case SYS_EMU_TARGET_MIPS:
-    case SYS_EMU_TARGET_MIPS64:
-    case SYS_EMU_TARGET_MIPS64EL:
-    case SYS_EMU_TARGET_MIPSEL:
-        return qmp_query_mips_cpu_definitions(errp);
-    case SYS_EMU_TARGET_PPC:
-    case SYS_EMU_TARGET_PPC64:
-        return qmp_query_ppc_cpu_definitions(errp);
     case SYS_EMU_TARGET_RISCV32:
     case SYS_EMU_TARGET_RISCV64:
         return qmp_query_riscv_cpu_definitions(errp);
-    case SYS_EMU_TARGET_S390X:
-        return qmp_query_s390x_cpu_definitions(errp);
     default:
         error_setg(errp,
                    "CPU model definitions are not supported on this target");
@@ -138,13 +125,9 @@ qmp_query_cpu_model_expansion(CpuModelExpansionType type,
     case SYS_EMU_TARGET_I386:
     case SYS_EMU_TARGET_X86_64:
         return qmp_query_i386_cpu_model_expansion(type, model, errp);
-    case SYS_EMU_TARGET_LOONGARCH64:
-        return qmp_query_loongarch_cpu_model_expansion(type, model, errp);
     case SYS_EMU_TARGET_RISCV32:
     case SYS_EMU_TARGET_RISCV64:
         return qmp_query_riscv_cpu_model_expansion(type, model, errp);
-    case SYS_EMU_TARGET_S390X:
-        return qmp_query_s390x_cpu_model_expansion(type, model, errp);
     default:
         error_setg(errp,
                    "CPU model expansion is not supported on this target");
@@ -496,19 +479,6 @@ GuidInfo *qmp_query_vm_generation_id(Error **errp)
     info = g_malloc0(sizeof(*info));
     info->guid = qemu_uuid_unparse_strdup(&vms->guid);
     return info;
-}
-
-void qmp_dump_skeys(const char *filename, Error **errp)
-{
-    ObjectClass *mc = object_get_class(qdev_get_machine());
-    ObjectClass *oc = object_class_dynamic_cast(mc, TYPE_DUMP_SKEYS_INTERFACE);
-
-    if (!oc) {
-        error_setg(errp, "Storage keys information not available"
-                         " for this architecture");
-        return;
-    }
-    DUMP_SKEYS_INTERFACE_CLASS(oc)->qmp_dump_skeys(filename, errp);
 }
 
 void qmp_inject_nmi(Error **errp)

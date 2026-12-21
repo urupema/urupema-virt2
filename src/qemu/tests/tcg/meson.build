@@ -117,8 +117,8 @@ endif
 # plugins come first, as we need to build the list
 test_plugins = {}
 subdir('plugins')
-# multiarch comes second, so it can be referenced by other arch after
 subdir('multiarch')
+# multiarch comes second, so it can be referenced by other arch after
 
 # Generic Plugin tests
 # add a single test for each plugin in user/system multiarch set
@@ -167,28 +167,10 @@ endforeach
 
 # Now let's go through all architectures
 subdir('aarch64')
-subdir('aarch64_be')
-subdir('alpha')
 subdir('arm')
-subdir('hexagon')
-subdir('hppa')
 subdir('i386')
-subdir('loongarch64')
-subdir('m68k')
-subdir('mips')
-subdir('mipsel')
-subdir('mips64')
-subdir('mips64el')
-subdir('or1k')
-subdir('ppc64')
-subdir('ppc64le')
-subdir('riscv32')
 subdir('riscv64')
-subdir('s390x')
-subdir('sh4')
-subdir('tricore')
 subdir('x86_64')
-subdir('xtensa')
 
 image_targets = {}
 exe_targets = []

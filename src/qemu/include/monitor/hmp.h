@@ -215,9 +215,6 @@ void hmp_gva2gpa(MonitorHMP *hmp, const QDict *qdict);
 void hmp_gpa2hva(MonitorHMP *hmp, const QDict *qdict);
 void hmp_gpa2hpa(MonitorHMP *hmp, const QDict *qdict);
 
-void hmp_dump_skeys(MonitorHMP *hmp, const QDict *qdict);
-void hmp_info_skeys(MonitorHMP *hmp, const QDict *qdict);
-void hmp_info_cmma(MonitorHMP *hmp, const QDict *qdict);
 void hmp_migrationmode(MonitorHMP *hmp, const QDict *qdict);
 
 #endif /* CONFIG_HMP */

@@ -59,7 +59,6 @@ git submodule update --init --single-branch
 meson subprojects download $SUBPROJECTS
 
 (cd roms/seabios && git describe --tags --long --dirty > .version)
-(cd roms/skiboot && ./make_version.sh > .version)
 # Fetch edk2 submodule's submodules, since it won't have access to them via
 # the tarball later.
 

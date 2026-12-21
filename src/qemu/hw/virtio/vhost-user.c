@@ -45,7 +45,6 @@
 #define VHOST_USER_F_PROTOCOL_FEATURES 30
 #define VHOST_USER_BACKEND_MAX_FDS     8
 
-#include "hw/ppc/spapr_common.h"
 #define VHOST_USER_MAX_RAM_SLOTS 512
 
 /*
@@ -2661,9 +2660,7 @@ static int vhost_user_backend_init(struct vhost_dev *dev, void *opaque,
                 return -EINVAL;
             }
 
-            const uint64_t vhost_user_max_ram_slots = target_base_ppc() ?
-                SPAPR_MAX_RAM_SLOTS : VHOST_USER_MAX_RAM_SLOTS;
-            u->user->memory_slots = MIN(ram_slots, vhost_user_max_ram_slots);
+            u->user->memory_slots = MIN(ram_slots, VHOST_USER_MAX_RAM_SLOTS);
         }
     }
 

@@ -93,13 +93,6 @@ bool target_hexagon(void);
 bool target_or1k(void);
 
 /**
- * target_base_ppc:
- *
- * Returns whether the target architecture is PowerPC 32-bit or 64-bit.
- */
-bool target_base_ppc(void);
-
-/**
  * target_ppc:
  *
  * Returns whether the target architecture is PowerPC 32-bit.

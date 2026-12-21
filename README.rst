@@ -7,6 +7,15 @@ vhost-user-NVRM backend. The QEMU source and its upstream build system live
 under ``src/qemu``. The repository root provides a configure wrapper and a
 Makefile for out-of-tree builds.
 
+Supported guest architectures
+==============================
+
+The retained QEMU guest CPU families are ``i386`` (x86), ``x86_64``,
+``arm``, ``aarch64`` (arm64) and ``riscv64``. Other CPU target
+implementations, architecture-specific machine support, target configurations
+and per-target TCG tests have been removed. Host-side TCG backends remain so
+these guests can still be built on supported host platforms.
+
 Repository layout
 =================
 

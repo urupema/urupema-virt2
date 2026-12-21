@@ -188,7 +188,7 @@ else
   gdb = find_program(get_option('gdb'), required: true)
 endif
 
-edk2_targets = [ 'arm-softmmu', 'aarch64-softmmu', 'i386-softmmu', 'x86_64-softmmu', 'riscv64-softmmu', 'loongarch64-softmmu' ]
+edk2_targets = [ 'arm-softmmu', 'aarch64-softmmu', 'i386-softmmu', 'x86_64-softmmu', 'riscv64-softmmu' ]
 unpack_edk2_blobs = false
 foreach target : edk2_targets
   if target in target_dirs
@@ -302,14 +302,8 @@ if cpu == 'x86_64'
   kvm_targets = ['i386-softmmu', 'x86_64-softmmu']
 elif cpu == 'aarch64'
   kvm_targets = ['aarch64-softmmu']
-elif cpu == 's390x'
-  kvm_targets = ['s390x-softmmu']
-elif cpu == 'ppc64'
-  kvm_targets = ['ppc-softmmu', 'ppc64-softmmu']
 elif cpu == 'riscv64'
   kvm_targets = ['riscv64-softmmu']
-elif cpu == 'loongarch64'
-  kvm_targets = ['loongarch64-softmmu']
 else
   kvm_targets = []
 endif
@@ -2491,7 +2485,6 @@ config_host_data.set('CONFIG_GBM', gbm.found())
 config_host_data.set('CONFIG_GIO', gio.found())
 config_host_data.set('CONFIG_GTK', gtk.found())
 config_host_data.set('CONFIG_VTE', vte.found())
-config_host_data.set('CONFIG_HEXAGON_IDEF_PARSER', get_option('hexagon_idef_parser'))
 config_host_data.set('CONFIG_LIBATTR', have_old_libattr)
 config_host_data.set('CONFIG_LIBCAP_NG', libcap_ng.found())
 config_host_data.set('CONFIG_EBPF', libbpf.found())
@@ -3665,7 +3658,6 @@ if have_system
     'hw/9pfs',
     'hw/acpi',
     'hw/adc',
-    'hw/alpha',
     'hw/arm',
     'hw/audio',
     'hw/block',
@@ -3673,7 +3665,6 @@ if have_system
     'hw/display',
     'hw/dma',
     'hw/fsi',
-    'hw/hexagon',
     'hw/hyperv',
     'hw/i2c',
     'hw/i3c',
@@ -3685,7 +3676,6 @@ if have_system
     'hw/intc',
     'hw/isa',
     'hw/mem',
-    'hw/mips',
     'hw/misc',
     'hw/misc/macio',
     'hw/net',
@@ -3696,16 +3686,11 @@ if have_system
     'hw/nvram',
     'hw/pci',
     'hw/pci-host',
-    'hw/ppc',
     'hw/rtc',
     'hw/riscv',
-    'hw/s390x',
     'hw/scsi',
     'hw/sd',
     'hw/sensor',
-    'hw/sh4',
-    'hw/sparc',
-    'hw/sparc64',
     'hw/ssi',
     'hw/timer',
     'hw/tpm',
@@ -3734,19 +3719,11 @@ if have_system or have_user
     'target/arm',
     'target/arm/hvf',
     'target/arm/tcg',
-    'target/hexagon',
-    'target/hppa',
     'target/i386',
     'target/i386/kvm',
     'target/i386/mshv',
     'target/i386/whpx',
-    'target/loongarch',
-    'target/mips/tcg',
-    'target/ppc',
     'target/riscv',
-    'target/s390x',
-    'target/s390x/kvm',
-    'target/sparc',
   ]
 endif
 
@@ -4317,34 +4294,8 @@ multi_target_deps = []
 multi_target_crates = []
 multi_target_supported_targets = [
   'aarch64-softmmu',
-  'alpha-softmmu',
   'arm-softmmu',
-  'avr-softmmu',
-  'hexagon-softmmu',
-  'hppa-softmmu',
-  # 'i386-softmmu',
-  # 'loongarch64-softmmu',
-  'm68k-softmmu',
-  'microblaze-softmmu',
-  # 'mips-softmmu',
-  # 'mips64-softmmu',
-  # 'mips64el-softmmu',
-  # 'mipsel-softmmu',
-  'or1k-softmmu',
-  # 'ppc-softmmu',
-  # 'ppc64-softmmu',
-  # 'riscv32-softmmu',
   'riscv64-softmmu',
-  'rx-softmmu',
-  # 's390x-softmmu',
-  # 'sh4-softmmu',
-  # 'sh4eb-softmmu',
-  # 'sparc-softmmu',
-  # 'sparc64-softmmu',
-  'tricore-softmmu',
-  # 'x86_64-softmmu',
-  # 'xtensa-softmmu',
-  # 'xtensaeb-softmmu',
 ]
 
 emulators = {}

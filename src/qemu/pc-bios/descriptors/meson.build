@@ -3,7 +3,6 @@ if unpack_edk2_blobs and get_option('install_blobs')
     '50-edk2-x86_64-secure.json',
     '60-edk2-aarch64.json',
     '60-edk2-x86_64.json',
-    '60-edk2-loongarch64.json',
     '60-edk2-riscv64.json'
   ]
     configure_file(input: files(f),

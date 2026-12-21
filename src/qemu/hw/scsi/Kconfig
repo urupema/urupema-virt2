@@ -41,12 +41,6 @@ config ESP_PCI
     select ESP
     select NMC93XX_EEPROM
 
-config SPAPR_VSCSI
-    bool
-    default y
-    depends on PSERIES
-    select SCSI
-
 config VIRTIO_SCSI
     bool
     default y

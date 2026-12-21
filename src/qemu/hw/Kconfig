@@ -29,6 +29,7 @@ source nvram/Kconfig
 source pci-bridge/Kconfig
 source pci-host/Kconfig
 source pci/Kconfig
+source riscv/Kconfig
 source remote/Kconfig
 source rtc/Kconfig
 source scsi/Kconfig
@@ -51,25 +52,7 @@ source watchdog/Kconfig
 # arch Kconfig
 source arm/Kconfig
 source cpu/Kconfig
-source alpha/Kconfig
-source avr/Kconfig
-source hexagon/Kconfig
-source hppa/Kconfig
 source i386/Kconfig
-source loongarch/Kconfig
-source m68k/Kconfig
-source microblaze/Kconfig
-source mips/Kconfig
-source or1k/Kconfig
-source ppc/Kconfig
-source riscv/Kconfig
-source rx/Kconfig
-source s390x/Kconfig
-source sh4/Kconfig
-source sparc/Kconfig
-source sparc64/Kconfig
-source tricore/Kconfig
-source xtensa/Kconfig
 
 # Symbols used by multiple targets
 config TEST_DEVICES

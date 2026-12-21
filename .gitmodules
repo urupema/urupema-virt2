@@ -1,35 +1,13 @@
 [submodule "roms/seabios"]
 	path = external/qemu/roms/seabios
 	url = https://gitlab.com/qemu-project/seabios.git/
-[submodule "roms/SLOF"]
-	path = external/qemu/roms/SLOF
-	url = https://gitlab.com/qemu-project/SLOF.git
 [submodule "roms/ipxe"]
 	path = external/qemu/roms/ipxe
 	url = https://gitlab.com/qemu-project/ipxe.git
-[submodule "roms/openbios"]
-	path = external/qemu/roms/openbios
-	url = https://gitlab.com/qemu-project/openbios.git
-[submodule "roms/qemu-palcode"]
-	path = external/qemu/roms/qemu-palcode
-	url = https://gitlab.com/qemu-project/qemu-palcode.git
 [submodule "roms/u-boot"]
 	path = external/qemu/roms/u-boot
         # upstream is https://github.com/u-boot/u-boot
 	url = https://gitlab.com/qemu-project/u-boot.git
-[submodule "roms/skiboot"]
-	path = external/qemu/roms/skiboot
-	url = https://gitlab.com/qemu-project/skiboot.git
-[submodule "roms/QemuMacDrivers"]
-	path = external/qemu/roms/QemuMacDrivers
-	url = https://gitlab.com/qemu-project/QemuMacDrivers.git
-[submodule "roms/seabios-hppa"]
-	path = external/qemu/roms/seabios-hppa
-	url = https://gitlab.com/qemu-project/seabios-hppa.git
-[submodule "roms/u-boot-sam460ex"]
-	path = external/qemu/roms/u-boot-sam460ex
-        # upstream is https://github.com/zbalaton/u-boot-sam460ex
-	url = https://gitlab.com/qemu-project/u-boot-sam460ex.git
 [submodule "roms/edk2"]
 	path = external/qemu/roms/edk2
 	url = https://gitlab.com/qemu-project/edk2.git
@@ -42,9 +20,3 @@
 [submodule "tests/lcitool/libvirt-ci"]
 	path = external/qemu/test-sources/libvirt-ci
 	url = https://gitlab.com/libvirt/libvirt-ci.git
-[submodule "roms/hexagon-hypervisor"]
-	path = external/qemu/roms/hexagon-hypervisor
-	url = https://gitlab.com/qemu-project/hexagon-hypervisor.git
-[submodule "roms/hexagonMVM"]
-	path = external/qemu/roms/hexagonMVM
-	url = https://gitlab.com/qemu-project/hexagonMVM.git

@@ -707,35 +707,6 @@ SRST
 ERST
 
     {
-        .name       = "skeys",
-        .args_type  = "addr:l",
-        .params     = "address",
-        .help       = "Display the value of a storage key",
-        .cmd        = hmp_info_skeys,
-        .arch_bitmask = QEMU_ARCH_S390X,
-    },
-
-SRST
-  ``info skeys`` *address*
-    Display the value of a storage key (s390 only)
-ERST
-
-    {
-        .name       = "cmma",
-        .args_type  = "addr:l,count:l?",
-        .params     = "address [count]",
-        .help       = "Display the values of the CMMA storage attributes for a range of pages",
-        .cmd        = hmp_info_cmma,
-        .arch_bitmask = QEMU_ARCH_S390X,
-    },
-
-SRST
-  ``info cmma`` *address*
-    Display the values of the CMMA storage attributes for a range of
-    pages (s390 only)
-ERST
-
-    {
         .name       = "dump",
         .args_type  = "",
         .params     = "",

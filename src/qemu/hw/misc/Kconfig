@@ -155,10 +155,6 @@ config STM32L4X5_SYSCFG
 config STM32L4X5_RCC
     bool
 
-config MIPS_ITU
-    bool
-    depends on TCG
-
 config RISCV_MIPS_CMGCR
     bool
 
