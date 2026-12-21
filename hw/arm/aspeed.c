@@ -132,7 +132,6 @@ static void aspeed_machine_init(MachineState *machine)
     AspeedMachineClass *amc = ASPEED_MACHINE_GET_CLASS(machine);
     AspeedSoCClass *sc;
     int i;
-    const char *bios_name = NULL;
     DriveInfo *emmc0 = NULL;
     bool boot_emmc;
 
@@ -237,11 +236,6 @@ static void aspeed_machine_init(MachineState *machine)
             aspeed_install_boot_rom(bmc->soc, blk_by_legacy_dinfo(emmc0),
                                     &bmc->boot_rom, 64 * KiB);
         }
-    }
-
-    if (amc->vbootrom) {
-        bios_name = machine->firmware ?: VBOOTROM_FILE_NAME;
-        aspeed_load_vbootrom(bmc->soc, bios_name, &error_abort);
     }
 
     arm_load_kernel(ARM_CPU(first_cpu), machine, &bmc->bootinfo);

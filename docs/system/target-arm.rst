@@ -89,7 +89,6 @@ Board-specific documentation
    arm/exynos
    arm/kzm
    arm/nrf
-   arm/nuvoton
    arm/imx25-pdk
    arm/mcimx6ul-evk
    arm/mcimx7d-sabre

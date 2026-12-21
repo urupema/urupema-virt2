@@ -24,7 +24,6 @@ if unpack_edk2_blobs
 endif
 
 blobs = [
-  'ast27x0_bootrom.bin',
   'bios.bin',
   'bios-256k.bin',
   'bios-microvm.bin',
@@ -93,8 +92,6 @@ blobs = [
   'hexagon-minivm-license.txt',
   'opensbi-riscv32-generic-fw_dynamic.bin',
   'opensbi-riscv64-generic-fw_dynamic.bin',
-  'npcm7xx_bootrom.bin',
-  'npcm8xx_bootrom.bin',
   'vof.bin',
   'vof-nvram.bin',
 ]

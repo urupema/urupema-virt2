@@ -50,7 +50,6 @@
 #include "hw/misc/aspeed_ltpi.h"
 #include "hw/arm/aspeed_ast1700.h"
 
-#define VBOOTROM_FILE_NAME  "ast27x0_bootrom.bin"
 
 #define ASPEED_SPIS_NUM  3
 #define ASPEED_SGPIO_NUM 2
@@ -74,7 +73,6 @@ struct AspeedSoCState {
     MemoryRegion sram_container[ASPEED_SRAM_NUM];
     MemoryRegion spi_boot_container;
     MemoryRegion spi_boot;
-    MemoryRegion vbootrom;
     MemoryRegion pcie_mmio_alias[ASPEED_PCIE_NUM];
     AddressSpace dram_as;
     AspeedRtcState rtc;
@@ -289,7 +287,6 @@ enum {
     ASPEED_DEV_UART12,
     ASPEED_DEV_UART13,
     ASPEED_DEV_UDC,
-    ASPEED_DEV_VBOOTROM,
     ASPEED_DEV_VIC,
     ASPEED_DEV_VIDEO,
     ASPEED_DEV_VUART,
@@ -313,8 +310,6 @@ void aspeed_write_boot_rom(BlockBackend *blk, hwaddr addr, size_t rom_size,
                            Error **errp);
 void aspeed_install_boot_rom(AspeedSoCState *soc, BlockBackend *blk,
                              MemoryRegion *boot_rom, uint64_t rom_size);
-void aspeed_load_vbootrom(AspeedSoCState *soc, const char *bios_name,
-                          Error **errp);
 
 static inline int aspeed_uart_index(int uart_dev)
 {

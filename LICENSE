@@ -5,14 +5,15 @@ separate licenses.
 
 The following points clarify the license of the QEMU emulator:
 
-1) The QEMU emulator as a whole is released under the GNU General
-Public License, version 2.
+1) The combined QEMU emulator is released under the GNU General Public
+License, version 2 only. Individual source files may retain compatible
+license terms identified in their notices; those notices remain applicable
+to the respective files.
 
 2) Parts of the QEMU emulator have specific licenses which are compatible
 with the GNU General Public License, version 2. Hence each source file
-contains its own licensing information.  Source files with no licensing
-information are released under the GNU General Public License, version
-2 or (at your option) any later version.
+contains its own licensing information. Source files with no licensing
+information are released under the GNU General Public License, version 2 only.
 
 As of July 2013, contributions under version 2 of the GNU General Public
 License (and no later version) are only accepted for the following files

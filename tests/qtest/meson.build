@@ -6,8 +6,6 @@ slow_qtests = {
   'device-introspect-test' : 720,
   'ide-test' : 120,
   'migration-test' : 480,
-  'npcm7xx_pwm-test': 300,
-  'npcm7xx_watchdog_timer-test': 120,
   'qmp-cmd-test' : 120,
   'qom-test' : 900,
   'stm32l4x5_usart-test' : 600,
@@ -221,18 +219,6 @@ qtests_sparc64 = \
   qtests_filter + \
   ['prom-env-test', 'boot-serial-test']
 
-qtests_npcm7xx = \
-  ['npcm7xx_adc-test',
-   'npcm7xx_gpio-test',
-   'npcm7xx_pwm-test',
-   'npcm7xx_rng-test',
-   'npcm7xx_sdhci-test',
-   'npcm7xx_smbus-test',
-   'npcm7xx_timer-test',
-   'npcm7xx_watchdog_timer-test'] + \
-   (slirp.found() ? ['npcm7xx_emc-test'] : [])
-qtests_npcm8xx = \
-  ['npcm_gmac-test']
 qtests_aspeed = \
   ['aspeed-acry-test',
    'aspeed_gpio-test',
@@ -240,11 +226,6 @@ qtests_aspeed = \
    'aspeed-sbc-test',
    'aspeed_scu-test',
    'aspeed_smc-test']
-qtests_aspeed64 = \
-  ['ast2700-gpio-test',
-   'ast2700-hace-test',
-   'ast2700-sgpio-test',
-   'ast2700-smc-test']
 
 qtests_stm32l4x5 = \
   ['stm32l4x5_exti-test',
@@ -267,7 +248,6 @@ qtests_arm = \
   (config_all_devices.has_key('CONFIG_STELLARIS') or
    config_all_devices.has_key('CONFIG_MPS2') ? ['cmsdk-apb-watchdog-test'] : []) + \
   (config_all_devices.has_key('CONFIG_ASPEED_SOC') ? qtests_aspeed : []) + \
-  (config_all_devices.has_key('CONFIG_NPCM7XX') ? qtests_npcm7xx : []) + \
   (config_all_devices.has_key('CONFIG_ZYNQ') ? ['xilinx-zynq-sdhci-test'] : []) + \
   (config_all_devices.has_key('CONFIG_GENERIC_LOADER') ? ['hexloader-test'] : []) + \
   (config_all_devices.has_key('CONFIG_TPM_TIS_I2C') ? ['tpm-tis-i2c-test', 'tpm-tis-i2c-swtpm-test'] : []) + \
@@ -295,8 +275,6 @@ qtests_aarch64 = \
     ['bcm2838-genet-test'] : []) + \
   (config_all_accel.has_key('CONFIG_TCG') and                                            \
    config_all_devices.has_key('CONFIG_TPM_TIS_I2C') ? ['tpm-tis-i2c-test', 'tpm-tis-i2c-swtpm-test'] : []) + \
-  (config_all_devices.has_key('CONFIG_ASPEED_SOC') ? qtests_aspeed64 : []) + \
-  (config_all_devices.has_key('CONFIG_NPCM8XX') ? qtests_npcm8xx : []) + \
   (config_all_devices.has_key('CONFIG_EXYNOS4') ? qtests_exynos4210 : []) + \
   (config_all_devices.has_key('CONFIG_IOMMU_TESTDEV') and
    config_all_devices.has_key('CONFIG_ARM_VIRT') ?
@@ -434,9 +412,6 @@ qtests = {
                        crypto],
   'aspeed-sbc-test': [files('aspeed-sbc-test.c'), crypto],
   'aspeed_smc-test': files('aspeed-smc-utils.c', 'aspeed_smc-test.c'),
-  'ast2700-hace-test': [files('aspeed-hace-utils.c', 'ast2700-hace-test.c'),
-                        crypto],
-  'ast2700-smc-test': files('aspeed-smc-utils.c', 'ast2700-smc-test.c'),
   'bios-tables-test': [io, 'boot-sector.c', 'acpi-utils.c', 'tpm-emu.c'],
   'cdrom-test': files('boot-sector.c'),
   'dbus-vmstate-test': files('migration/migration-qmp.c',

@@ -22,7 +22,6 @@ test_arm_timeouts = {
   'cubieboard' : 360,
   'mcimx7d_sabre' : 240,
   'orangepi' : 540,
-  'quanta_gsj' : 240,
   'raspi2' : 120,
   'replay' : 240,
   'sabrelite' : 240,
@@ -30,9 +29,7 @@ test_arm_timeouts = {
   'sx1' : 360,
 }
 
-tests_arm_system_quick = [
-  'migration',
-]
+tests_arm_system_quick = []
 
 tests_arm_system_thorough = [
   'aspeed_ast1030',
@@ -65,7 +62,6 @@ tests_arm_system_thorough = [
   'mcimx7d_sabre',
   'microbit',
   'orangepi',
-  'quanta_gsj',
   'raspi2',
   'realview',
   'replay',

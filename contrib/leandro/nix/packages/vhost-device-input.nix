@@ -19,13 +19,12 @@ rustPlatform.buildRustPackage {
     exec < <(printf '\n')
   '';
   postInstall = ''
-    install -Dm644 LICENSE-APACHE $out/share/licenses/vhost-device-input/LICENSE-APACHE
     install -Dm644 LICENSE-BSD-3-Clause $out/share/licenses/vhost-device-input/LICENSE-BSD-3-Clause
   '';
   meta = {
     description = "rust-vmm virtio-input backend for evdev devices";
     homepage = "https://github.com/rust-vmm/vhost-device/tree/main/vhost-device-input";
-    license = with lib.licenses; [ asl20 bsd3 ];
+    license = lib.licenses.bsd3;
     mainProgram = "vhost-device-input";
     platforms = lib.platforms.linux;
   };

@@ -27,8 +27,12 @@ layers, by providing a stable command line interface and monitor API.
 It is commonly invoked indirectly via the libvirt library when using
 open source applications such as oVirt, OpenStack and virt-manager.
 
-QEMU as a whole is released under the GNU General Public License,
-version 2. For full licensing details, consult the LICENSE file.
+This repository's combined source distribution is licensed under the GNU
+General Public License version 2 only (GPL-2.0-only). Existing copyright,
+SPDX and third-party notices are retained. Permissively licensed components
+included in the combined work are redistributed under GPL-2.0-only where their
+terms allow it. For the exact notices and selected license options, consult
+LICENSE and the component license files.
 
 Leandro vhost-user-NVRM integration
 ===================================
@@ -50,6 +54,20 @@ entries, and the same socket:
 
 This uses QEMU's generic development device. The Leandro backend and guest
 module retain their component license notices; see ``contrib/leandro/LICENSES.md``.
+
+The QEMU source tree and its existing ``configure``, Makefile and Meson build
+remain at the repository root. Leandro's host backend, guest driver, ABI
+headers, build scripts and tests live together under ``contrib/leandro``.
+``project.aicp`` records the module and build entry points. Leandro's original
+MIT-licensed material is included in the combined GPL-2.0-only distribution;
+its original copyright and license notices remain in place.
+
+The NVIDIA ABI module ``contrib/leandro/crates/nvrm-abi/src/nvgpu.rs`` was
+rewritten from NVIDIA's published driver headers. It no longer contains the
+previous gVisor-derived implementation. The Cloud Hypervisor patch series was
+removed because QEMU already implements the required vhost-user shared-memory
+protocol. The optional ``vhost-device-input`` package selects its BSD-3-Clause
+license option. Existing copyright, SPDX and license notices are retained.
 
 
 Documentation
