@@ -21,6 +21,10 @@ fi
 tar_file=$(realpath "$1")
 sub_tdir=$(mktemp -d "${tar_file%.tar}.sub.XXXXXXXX")
 sub_file="${sub_tdir}/submodule.tar"
+source_root=$(CDPATH= cd -- "$(dirname "$0")/.." && pwd)
+repo_root=$(git -C "$source_root" rev-parse --show-toplevel)
+source_rel=$(realpath --relative-to="$repo_root" "$source_root")
+cd "$source_root"
 
 # We want a predictable list of submodules for builds, that is
 # independent of what the developer currently has initialized
@@ -86,14 +90,15 @@ function subproject_dir() {
     echo "${dir:-$1}"
 }
 
-git archive --format tar "$(tree_ish)" > "$tar_file"
+git -C "$repo_root" archive --format tar "$(tree_ish)" > "$tar_file"
 test $? -ne 0 && error "failed to archive qemu"
 
 meson subprojects download ${subprojects[@]} >/dev/null
 test $? -ne 0 && error "failed to download subprojects $subprojects"
 
 for sp in "${subprojects[@]}"; do
-    tar --append --file "$tar_file" --exclude=.git subprojects/"$(subproject_dir $sp)"
+    tar --append --file "$tar_file" --exclude=.git -C "$repo_root" \
+        "$source_rel/subprojects/$(subproject_dir $sp)"
     test $? -ne 0 && error "failed to append subproject $sp to $tar_file"
 done
 exit 0

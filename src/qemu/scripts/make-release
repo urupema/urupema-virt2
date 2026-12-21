@@ -47,11 +47,13 @@ SUBPROJECTS="libvfio-user keycodemapdb berkeley-softfloat-3
 src="$1"
 version="$2"
 destination=qemu-${version}
+repo_root=$(git -C "$src" rev-parse --show-toplevel)
+source_rel=$(realpath --relative-to="$repo_root" "$src")
 
 git clone --single-branch -b "v${version}" -c advice.detachedHead=false \
-    "${src}" ${destination}
+    "${repo_root}" ${destination}
 
-pushd ${destination}
+pushd "${destination}/${source_rel}"
 
 git submodule update --init --single-branch
 meson subprojects download $SUBPROJECTS

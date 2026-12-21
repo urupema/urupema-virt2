@@ -3,8 +3,6 @@
 # This code is licensed under the GPL version 2 or later.  See
 # the COPYING file in the top-level directory.
 
-substat=".git-submodule-status"
-
 command=$1
 shift
 maybe_modules="$@"
@@ -12,14 +10,36 @@ maybe_modules="$@"
 test -z "$maybe_modules" && exit 0
 test -z "$GIT" && GIT=$(command -v git)
 
-cd "$(dirname "$0")/.."
+source_root=$(CDPATH= cd -- "$(dirname "$0")/.." && pwd)
+repo_root=
+if test -n "$GIT"; then
+    repo_root=$($GIT -C "$source_root" rev-parse --show-toplevel 2>/dev/null || true)
+fi
+
+if test -n "$repo_root"; then
+    cd "$repo_root"
+else
+    cd "$source_root"
+fi
+
+substat=".git-submodule-status"
 
 no_git_error=
-if ! test -e ".git"; then
+if test -z "$repo_root"; then
     no_git_error='no git checkout exists'
 elif test -z "$GIT"; then
     no_git_error='git binary not found'
 fi
+
+mapped_modules=
+for m in $maybe_modules; do
+    case "$m" in
+        roms/*) m="external/qemu/$m" ;;
+        tests/lcitool/libvirt-ci) m=external/qemu/test-sources/libvirt-ci ;;
+    esac
+    mapped_modules="$mapped_modules $m"
+done
+maybe_modules=$mapped_modules
 
 is_git() {
     test -z "$no_git_error"
