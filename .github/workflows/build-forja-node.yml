@@ -97,21 +97,56 @@ jobs:
           unzip -t "$artifact"
           mkdir -p "$package"
           unzip -q "$artifact" -d "$package"
-          sudo bash "$package/forja-install-deps"
+          mkdir -p "$package/usr/sbin" "$package/etc/forja-node"
+          install -m 0755 "$(command -v ip)" "$package/usr/sbin/ip"
+          install -m 0644 "$package/etc/forja-node/forja.env.example" \
+            "$package/etc/forja-node/forja.env"
+          systemd-analyze --root="$package" verify \
+            "$package/etc/systemd/system/forja-leandro.service" \
+            "$package/etc/systemd/system/forja-node.service"
 
+          missing_libraries=''
           for binary in \
             "$package/opt/forja-node/bin/qemu-img" \
             "$package/opt/forja-node/bin/qemu-system-x86_64" \
             "$package/opt/forja-node/bin/vhost-user-nvrm"; do
             missing=$(ldd "$binary" | grep 'not found' || true)
             if [[ -n $missing ]]; then
-              printf 'Unresolved runtime libraries for %s:\n%s\n' "$binary" "$missing" >&2
-              exit 1
+              missing_libraries+="\n$binary:\n$missing"
             fi
           done
 
+          if [[ -n $missing_libraries ]]; then
+            if sudo -n true 2>/dev/null; then
+              sudo -n bash "$package/forja-install-deps"
+              for binary in \
+                "$package/opt/forja-node/bin/qemu-img" \
+                "$package/opt/forja-node/bin/qemu-system-x86_64" \
+                "$package/opt/forja-node/bin/vhost-user-nvrm"; do
+                missing=$(ldd "$binary" | grep 'not found' || true)
+                if [[ -n $missing ]]; then
+                  printf 'Unresolved runtime libraries for %s:\n%s\n' "$binary" "$missing" >&2
+                  exit 1
+                fi
+              done
+            else
+              printf 'Unresolved runtime libraries; runner has no non-interactive sudo to install them:%b\n' \
+                "$missing_libraries" >&2
+              exit 1
+            fi
+          fi
+
           "$package/opt/forja-node/bin/qemu-img" --version
           "$package/opt/forja-node/bin/qemu-system-x86_64" --version
+
+          if systemctl --user show-environment >/dev/null 2>&1; then
+            systemd-run --user --wait --collect \
+              --unit="forja-qemu-smoke-${GITHUB_RUN_ID}" \
+              "$package/opt/forja-node/bin/qemu-img" --version
+          else
+            echo 'No user systemd manager is available; skipping systemd-run smoke test.'
+          fi
+
           disk="$RUNNER_TEMP/forja-runtime-check.qcow2"
           "$package/opt/forja-node/bin/qemu-img" create -f qcow2 "$disk" 16M
           "$package/opt/forja-node/bin/qemu-img" info "$disk"
