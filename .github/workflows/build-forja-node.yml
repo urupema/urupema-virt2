@@ -76,3 +76,43 @@ jobs:
             ${{ runner.temp }}/forja-node-linux-x86_64.zip.sha256
           if-no-files-found: error
           retention-days: 30
+
+  verify-on-self-hosted:
+    name: Runtime smoke test on self-hosted Ubuntu
+    needs: build
+    runs-on: [self-hosted, linux, x64]
+    timeout-minutes: 20
+    steps:
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7
+        with:
+          name: forja-node-linux-x86_64
+          path: ${{ runner.temp }}/forja-node-artifact
+
+      - name: Install runtime libraries and smoke-test QEMU on this node
+        shell: bash
+        run: |
+          set -euo pipefail
+          artifact="$RUNNER_TEMP/forja-node-artifact/forja-node-linux-x86_64.zip"
+          package="$RUNNER_TEMP/forja-node-runtime"
+          unzip -t "$artifact"
+          mkdir -p "$package"
+          unzip -q "$artifact" -d "$package"
+          sudo bash "$package/forja-install-deps"
+
+          for binary in \
+            "$package/opt/forja-node/bin/qemu-img" \
+            "$package/opt/forja-node/bin/qemu-system-x86_64" \
+            "$package/opt/forja-node/bin/vhost-user-nvrm"; do
+            missing=$(ldd "$binary" | grep 'not found' || true)
+            if [[ -n $missing ]]; then
+              printf 'Unresolved runtime libraries for %s:\n%s\n' "$binary" "$missing" >&2
+              exit 1
+            fi
+          done
+
+          "$package/opt/forja-node/bin/qemu-img" --version
+          "$package/opt/forja-node/bin/qemu-system-x86_64" --version
+          disk="$RUNNER_TEMP/forja-runtime-check.qcow2"
+          "$package/opt/forja-node/bin/qemu-img" create -f qcow2 "$disk" 16M
+          "$package/opt/forja-node/bin/qemu-img" info "$disk"
+          rm -f "$disk"
