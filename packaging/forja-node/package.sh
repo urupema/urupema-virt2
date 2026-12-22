@@ -12,7 +12,13 @@ stage=$(cd -- "$1" 2>/dev/null && pwd) || {
     exit 1
 }
 prefix="$stage/opt/forja-node"
-for file in bin/qemu-system-x86_64 bin/qemu-img bin/vhost-user-nvrm share/qemu/bios-256k.bin; do
+for file in \
+    bin/qemu-system-x86_64 \
+    bin/qemu-img \
+    bin/vhost-user-nvrm \
+    share/qemu/bios-256k.bin \
+    share/forja-node/talos-metal-amd64.raw.zst \
+    share/forja-node/talos-metal-amd64.raw.zst.sha256; do
     if [[ ! -x "$prefix/$file" && "$file" != share/* ]]; then
         echo "missing executable in staging root: opt/forja-node/$file" >&2
         exit 1
@@ -23,6 +29,11 @@ for file in bin/qemu-system-x86_64 bin/qemu-img bin/vhost-user-nvrm share/qemu/b
     fi
 done
 
+(
+    cd "$prefix/share/forja-node"
+    sha256sum --check talos-metal-amd64.raw.zst.sha256
+)
+
 mkdir -p "$prefix/bin" "$stage/etc/systemd/system" "$stage/etc/forja-node"
 install -m 0755 "$repo_root/packaging/forja-node/forja-node" "$prefix/bin/forja-node"
 install -m 0755 "$repo_root/packaging/forja-node/forja-setup-host" "$prefix/bin/forja-setup-host"
@@ -31,11 +42,12 @@ install -m 0644 "$repo_root/packaging/forja-node/forja-node.service" "$stage/etc
 install -m 0644 "$repo_root/packaging/forja-node/forja.env.example" "$stage/etc/forja-node/forja.env.example"
 install -m 0755 "$repo_root/packaging/forja-node/install.sh" "$stage/install.sh"
 install -m 0644 "$repo_root/packaging/forja-node/README.md" "$stage/README.md"
+install -m 0644 "$repo_root/packaging/forja-node/TALOS-NOTICE.txt" "$stage/TALOS-NOTICE.txt"
 install -m 0644 "$repo_root/COPYING" "$stage/COPYING"
 
 mkdir -p "$(dirname -- "$2")"
 rm -f -- "$2"
 (
     cd "$stage"
-    zip -qr "$2" opt etc install.sh README.md COPYING
+    zip -qr "$2" opt etc install.sh README.md TALOS-NOTICE.txt COPYING
 )

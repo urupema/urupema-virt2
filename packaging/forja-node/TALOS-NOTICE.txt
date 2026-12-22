@@ -1,0 +1,14 @@
+Talos Linux image notice
+
+The included Talos disk image is generated from the SideroLabs Talos v1.14.8
+Imager container. Talos Linux source is distributed under the Mozilla Public
+License 2.0 (MPL-2.0). The image is a separate third-party artifact; the
+repository's GPL-2.0-only license does not change the image's license.
+
+The image build removes the default module.sig_enforce=1 kernel argument and
+adds module.sig_enforce=0 for the experimental Leandro module workflow. This
+weakens kernel module signature enforcement and is intended only for trusted
+nodes.
+
+Upstream source: https://github.com/siderolabs/talos
+Imager: ghcr.io/siderolabs/imager:v1.14.8

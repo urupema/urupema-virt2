@@ -8,12 +8,14 @@ trap 'rm -rf -- "$tmp"' EXIT
 
 stage="$tmp/stage"
 prefix="$stage/opt/forja-node"
-mkdir -p "$prefix/bin" "$prefix/share/qemu"
+mkdir -p "$prefix/bin" "$prefix/share/qemu" "$prefix/share/forja-node"
 for binary in qemu-system-x86_64 qemu-img vhost-user-nvrm; do
     printf '#!/bin/sh\nexit 0\n' >"$prefix/bin/$binary"
     chmod 0755 "$prefix/bin/$binary"
 done
 printf 'test firmware\n' >"$prefix/share/qemu/bios-256k.bin"
+printf 'test Talos image payload\n' >"$prefix/share/forja-node/talos-metal-amd64.raw.zst"
+(cd "$prefix/share/forja-node" && sha256sum talos-metal-amd64.raw.zst > talos-metal-amd64.raw.zst.sha256)
 
 archive="$tmp/forja-node.zip"
 "$package_script" "$stage" "$archive"
@@ -24,6 +26,8 @@ for path in \
     opt/forja-node/bin/qemu-img \
     opt/forja-node/bin/vhost-user-nvrm \
     opt/forja-node/share/qemu/bios-256k.bin \
+    opt/forja-node/share/forja-node/talos-metal-amd64.raw.zst \
+    opt/forja-node/share/forja-node/talos-metal-amd64.raw.zst.sha256 \
     opt/forja-node/bin/forja-node \
     opt/forja-node/bin/forja-setup-host \
     etc/systemd/system/forja-leandro.service \
@@ -31,12 +35,19 @@ for path in \
     etc/forja-node/forja.env.example \
     install.sh \
     README.md \
+    TALOS-NOTICE.txt \
     COPYING; do
     if ! grep -Fxq "$path" "$tmp/archive-files"; then
         printf 'missing from package: %s\n' "$path" >&2
         exit 1
     fi
 done
+
+printf 'tampered Talos image payload\n' >>"$prefix/share/forja-node/talos-metal-amd64.raw.zst"
+if "$package_script" "$stage" "$tmp/tampered.zip" >/dev/null 2>&1; then
+    echo 'package.sh unexpectedly accepted a Talos image with a bad checksum' >&2
+    exit 1
+fi
 
 if "$package_script" "$stage/missing" "$tmp/invalid.zip" >/dev/null 2>&1; then
     echo 'package.sh unexpectedly accepted an incomplete QEMU install tree' >&2

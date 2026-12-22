@@ -3,6 +3,11 @@ set -euo pipefail
 
 bridge=${FORJA_BRIDGE:-forja-br0}
 uplink=${1:-}
+if [[ -r /etc/forja-node/forja.env ]]; then
+    # shellcheck disable=SC1091
+    source /etc/forja-node/forja.env
+    bridge=${FORJA_BRIDGE:-$bridge}
+fi
 
 if [[ -z $uplink ]]; then
     uplink=$(ip -o route show default | awk 'NR == 1 { for (i=1; i<=NF; i++) if ($i == "dev") { print $(i+1); exit } }')

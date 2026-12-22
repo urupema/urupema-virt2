@@ -43,6 +43,17 @@ jobs:
             libspice-server-dev libvirglrenderer-dev libfuse3-dev libnfs-dev \
             libiscsi-dev libiscsi7 libslirp0 liburing2 zip unzip
 
+      - name: Build Talos metal disk with experimental module loading
+        run: |
+          mkdir -p "$RUNNER_TEMP/talos-out"
+          docker run --rm \
+            -v "$RUNNER_TEMP/talos-out:/out" \
+            ghcr.io/siderolabs/imager:v1.14.8 \
+            metal --arch amd64 \
+              --extra-kernel-arg=-module.sig_enforce=1 \
+              --extra-kernel-arg=module.sig_enforce=0
+          test -s "$RUNNER_TEMP/talos-out/metal-amd64.raw.zst"
+
       - name: Configure and build QEMU for x86_64 KVM nodes
         run: |
           make configure BUILD_DIR=build/forja-node \
@@ -62,6 +73,11 @@ jobs:
         run: |
           install -m 0755 src/qemu/contrib/leandro/target/release/vhost-user-nvrm \
             "$RUNNER_TEMP/forja-stage/opt/forja-node/bin/vhost-user-nvrm"
+          install -d -m 0755 "$RUNNER_TEMP/forja-stage/opt/forja-node/share/forja-node"
+          install -m 0644 "$RUNNER_TEMP/talos-out/metal-amd64.raw.zst" \
+            "$RUNNER_TEMP/forja-stage/opt/forja-node/share/forja-node/talos-metal-amd64.raw.zst"
+          (cd "$RUNNER_TEMP/forja-stage/opt/forja-node/share/forja-node" && \
+            sha256sum talos-metal-amd64.raw.zst > talos-metal-amd64.raw.zst.sha256)
           packaging/forja-node/package.sh "$RUNNER_TEMP/forja-stage" \
             "$RUNNER_TEMP/forja-node-linux-x86_64.zip"
 

@@ -85,10 +85,12 @@ Forja node package
 
 The ``Build Forja node package`` GitHub Actions workflow builds a Linux x86_64
 QEMU and Leandro ZIP with systemd units and a NetworkManager bridge setup
-helper. It is an experimental runtime bundle. It does not yet build the Talos
-metal image or Leandro system extension, and Leandro's backing-client code
-currently opens GPU 0. See ``packaging/forja-node/README.md`` for prerequisites
-and these compatibility limits.
+helper. It builds a Talos v1.14.8 metal disk with experimental unsigned module
+loading enabled, and the installer verifies and unpacks it automatically. The
+Talos image remains under its upstream MPL-2.0 terms. The bundle still lacks a
+Leandro extension for the Talos kernel and cluster machine configuration, and
+Leandro's backing-client code currently opens GPU 0. See
+``packaging/forja-node/README.md`` for prerequisites and these limits.
 
 Licensing
 =========
