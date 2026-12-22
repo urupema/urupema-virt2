@@ -55,6 +55,11 @@
  */
 #define VHOST_USER_MAX_CONFIG_SIZE 256
 
+/* Keep the Leandro NVIDIA RM device's name within virtio_id_to_name().
+ * VIRTIO_ID_NVRM is a project-local unassigned ID also used by its guest
+ * driver and host backend. */
+#define VIRTIO_ID_NVRM 60
+
 /*
  * The alignment to use between consumer and producer parts of vring.
  * x86 pagesize again. This is the default, used by transports like PCI
@@ -200,6 +205,7 @@ const char *virtio_device_names[] = {
     [VIRTIO_ID_GPIO] = "virtio-gpio",
     [VIRTIO_ID_SPI] = "virtio-spi",
     [VIRTIO_ID_MEDIA] = "virtio-media",
+    [VIRTIO_ID_NVRM] = "virtio-nvrm",
 };
 
 static const char *virtio_id_to_name(uint16_t device_id)

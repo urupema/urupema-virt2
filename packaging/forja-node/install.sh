@@ -36,6 +36,16 @@ fi
 systemctl daemon-reload
 /opt/forja-node/bin/forja-setup-host
 systemctl enable forja-leandro.service forja-node.service
-systemctl restart forja-leandro.service forja-node.service
+systemctl restart forja-leandro.service
+for attempt in {1..50}; do
+    [[ -S $FORJA_NVRM_SOCKET ]] && break
+    sleep 0.1
+done
+[[ -S $FORJA_NVRM_SOCKET ]] || {
+    echo "Leandro did not create its socket: $FORJA_NVRM_SOCKET" >&2
+    exit 1
+}
+chmod 0660 "$FORJA_NVRM_SOCKET"
+systemctl restart forja-node.service
 "$root/forja-check-services"
 echo 'Services are active. Talos boots in maintenance mode until a valid machine configuration is applied.'

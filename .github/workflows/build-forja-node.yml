@@ -137,7 +137,29 @@ jobs:
           fi
 
           "$package/opt/forja-node/bin/qemu-img" --version
-          "$package/opt/forja-node/bin/qemu-system-x86_64" --version
+          qemu="$package/opt/forja-node/bin/qemu-system-x86_64"
+          "$qemu" --version
+
+          socket="$RUNNER_TEMP/forja-vhost-user-smoke.sock"
+          log="$RUNNER_TEMP/forja-vhost-user-smoke.log"
+          set +e
+          timeout --signal=TERM --kill-after=1s 3s "$qemu" \
+            -machine q35,accel=tcg -nodefaults -display none -S \
+            -chardev "socket,id=leandro,path=$socket,server=on,wait=off" \
+            -device vhost-user-test-device-pci,chardev=leandro,virtio-id=60,num_vqs=2,vq_size=256 \
+            >"$log" 2>&1
+          qemu_status=$?
+          set -e
+          if [[ $qemu_status -ne 1 ]] || \
+             ! grep -Fq 'vhost_backend_init failed' "$log" || \
+             grep -Fq 'Assertion' "$log"; then
+            cat "$log" >&2
+            printf 'QEMU VirtIO-NVRM device smoke test exited with status %s\n' \
+              "$qemu_status" >&2
+            exit 1
+          fi
+          echo 'VirtIO-NVRM ID 60 initialized; QEMU then reported the expected missing test backend.'
+          rm -f "$socket" "$log"
 
           if systemctl --user show-environment >/dev/null 2>&1; then
             systemd-run --user --wait --collect \

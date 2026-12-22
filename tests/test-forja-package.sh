@@ -98,4 +98,9 @@ if FORJA_TEST_LOG="$tmp/service-failed.log" \
 fi
 grep -Fq 'journal -u forja-node.service -n 40 --no-pager' "$tmp/service-failed.log"
 
+grep -Fq 'UMask=0007' "$repo_root/packaging/forja-node/forja-leandro.service"
+grep -Fq 'ExecStartPost=/usr/bin/chmod 0660 ${FORJA_NVRM_SOCKET}' \
+    "$repo_root/packaging/forja-node/forja-leandro.service"
+grep -Fq 'chmod 0660 "$FORJA_NVRM_SOCKET"' "$repo_root/packaging/forja-node/install.sh"
+
 echo 'Forja package contents and missing-input checks passed.'
