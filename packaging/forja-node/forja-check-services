@@ -1,0 +1,10 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+for service in forja-leandro.service forja-node.service; do
+    if ! systemctl is-active --quiet "$service"; then
+        echo "$service did not become active; recent journal follows:" >&2
+        journalctl -u "$service" -n 40 --no-pager >&2 || true
+        exit 1
+    fi
+done

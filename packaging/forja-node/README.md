@@ -14,7 +14,7 @@ The QEMU integration uses the generic `vhost-user-test-device-pci`, which QEMU d
 
 ## Install
 
-Use a Linux x86_64 node with KVM, NetworkManager, `iproute2`, `zstd`, and the NVIDIA host driver. The workflow is built on Ubuntu 24.04; runtime shared libraries from that distribution are expected on the target. Talos also needs a valid machine configuration to join or form a Kubernetes cluster; the installer cannot invent cluster endpoints or secrets.
+Use an Ubuntu 22.04 or newer x86_64 node with KVM, NetworkManager, `iproute2`, and the NVIDIA host driver. The installer installs the QEMU runtime libraries and `zstd` using `apt`. QEMU binaries are built against an Ubuntu 22.04 userspace baseline, with Linux AIO disabled to avoid a newer `libaio` SONAME. Talos still needs a valid machine configuration to join or form a Kubernetes cluster; the installer cannot invent cluster endpoints or secrets.
 
 ```sh
 unzip forja-node.zip -d forja-node

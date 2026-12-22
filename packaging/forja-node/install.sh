@@ -3,19 +3,7 @@ set -euo pipefail
 
 [[ $EUID -eq 0 ]] || { echo 'Run this installer as root.' >&2; exit 1; }
 root=$(cd -- "$(dirname -- "$0")" && pwd)
-if ! command -v zstd >/dev/null; then
-    if command -v apt-get >/dev/null; then
-        apt-get update
-        apt-get install -y zstd
-    elif command -v dnf >/dev/null; then
-        dnf install -y zstd
-    elif command -v pacman >/dev/null; then
-        pacman -Sy --noconfirm zstd
-    else
-        echo 'Install zstd with this host distribution package manager, then rerun.' >&2
-        exit 1
-    fi
-fi
+"$root/forja-install-deps"
 install -d -m 0755 /opt/forja-node /etc/forja-node /var/lib/forja-node
 cp -a "$root/opt/forja-node/." /opt/forja-node/
 install -m 0644 "$root/etc/systemd/system/forja-leandro.service" /etc/systemd/system/
@@ -49,4 +37,5 @@ systemctl daemon-reload
 /opt/forja-node/bin/forja-setup-host
 systemctl enable forja-leandro.service forja-node.service
 systemctl restart forja-leandro.service forja-node.service
-echo 'QEMU and Talos are running. Talos boots in maintenance mode until a valid machine configuration is applied.'
+"$root/forja-check-services"
+echo 'Services are active. Talos boots in maintenance mode until a valid machine configuration is applied.'

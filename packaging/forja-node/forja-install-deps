@@ -1,0 +1,26 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+if ! command -v apt-get >/dev/null; then
+    echo 'Forja packages target Ubuntu 20.04 or newer; apt-get is required.' >&2
+    exit 1
+fi
+
+apt-get update
+apt_package() {
+    local package
+    for package in "$@"; do
+        if apt-cache show "$package" >/dev/null 2>&1; then
+            printf '%s' "$package"
+            return 0
+        fi
+    done
+    echo "No compatible Ubuntu package found: $*" >&2
+    return 1
+}
+
+glib=$(apt_package libglib2.0-0t64 libglib2.0-0)
+gnutls=$(apt_package libgnutls30t64 libgnutls30)
+apt-get install -y \
+    libfdt1 "$glib" libpixman-1-0 libcap-ng0 libattr1 libnuma1 \
+    libgcrypt20 "$gnutls" libseccomp2 libzstd1 zstd

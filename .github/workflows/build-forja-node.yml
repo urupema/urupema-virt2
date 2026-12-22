@@ -11,6 +11,7 @@ on:
       - 'src/qemu/**'
       - 'COPYING'
       - 'tests/test-forja-package.sh'
+      - 'tests/test-forja-runtime-deps.sh'
 
 permissions:
   contents: read
@@ -21,27 +22,13 @@ concurrency:
 
 jobs:
   build:
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-22.04
     timeout-minutes: 90
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           persist-credentials: false
           submodules: recursive
-
-      - name: Install QEMU build dependencies
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y --no-install-recommends \
-            build-essential clang libclang-dev pkg-config python3 python3-venv \
-            ninja-build meson git zlib1g-dev libglib2.0-dev libfdt-dev \
-            libpixman-1-dev libcap-ng-dev libattr1-dev liburing-dev libaio-dev \
-            libnuma-dev libslirp-dev libgcrypt20-dev libgnutls28-dev libssh-dev \
-            libusb-1.0-0-dev libepoxy-dev libdrm-dev libgbm-dev libudev-dev \
-            libcapstone-dev libjpeg-dev libpng-dev liblzo2-dev libzstd-dev \
-            libcurl4-gnutls-dev libseccomp-dev libvdeplug-dev libspice-protocol-dev \
-            libspice-server-dev libvirglrenderer-dev libfuse3-dev libnfs-dev \
-            libiscsi-dev libiscsi7 libslirp0 liburing2 zip unzip
 
       - name: Build Talos metal disk with experimental module loading
         run: |
@@ -54,25 +41,14 @@ jobs:
               --extra-kernel-arg=module.sig_enforce=0
           test -s "$RUNNER_TEMP/talos-out/metal-amd64.raw.zst"
 
-      - name: Configure and build QEMU for x86_64 KVM nodes
-        run: |
-          make configure BUILD_DIR=build/forja-node \
-            QEMU_CONFIGURE_ARGS='--target-list=x86_64-softmmu --enable-kvm --disable-docs --disable-werror --prefix=/opt/forja-node'
-          make build BUILD_DIR=build/forja-node
-
-      - name: Install QEMU into package staging tree
+      - name: Build binaries against Ubuntu 22.04
         run: |
           mkdir -p "$RUNNER_TEMP/forja-stage"
-          DESTDIR="$RUNNER_TEMP/forja-stage" ninja -C build/forja-node install
-
-      - name: Build Leandro backend
-        working-directory: src/qemu/contrib/leandro
-        run: cargo build --locked --release --all-features -p vhost-user-nvrm
+          FORJA_STAGE="$RUNNER_TEMP/forja-stage" \
+            bash packaging/forja-node/build-ubuntu22.sh
 
       - name: Stage backend and create ZIP
         run: |
-          install -m 0755 src/qemu/contrib/leandro/target/release/vhost-user-nvrm \
-            "$RUNNER_TEMP/forja-stage/opt/forja-node/bin/vhost-user-nvrm"
           install -d -m 0755 "$RUNNER_TEMP/forja-stage/opt/forja-node/share/forja-node"
           install -m 0644 "$RUNNER_TEMP/talos-out/metal-amd64.raw.zst" \
             "$RUNNER_TEMP/forja-stage/opt/forja-node/share/forja-node/talos-metal-amd64.raw.zst"
@@ -85,6 +61,7 @@ jobs:
         run: |
           unzip -t "$RUNNER_TEMP/forja-node-linux-x86_64.zip"
           tests/test-forja-package.sh
+          tests/test-forja-runtime-deps.sh
           sha256sum "$RUNNER_TEMP/forja-node-linux-x86_64.zip" > "$RUNNER_TEMP/forja-node-linux-x86_64.zip.sha256"
 
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

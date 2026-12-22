@@ -34,6 +34,8 @@ for path in \
     etc/systemd/system/forja-node.service \
     etc/forja-node/forja.env.example \
     install.sh \
+    forja-install-deps \
+    forja-check-services \
     README.md \
     TALOS-NOTICE.txt \
     COPYING; do
@@ -71,5 +73,29 @@ if ! grep -Fq 'already the default-route interface' "$tmp/bridge-output"; then
     echo 'bridge setup did not accept an already-configured default bridge' >&2
     exit 1
 fi
+
+cat >"$mockbin/systemctl" <<'MOCK'
+#!/usr/bin/env bash
+if [[ $1 == is-active && $2 == --quiet ]]; then
+    [[ $3 != "${FORJA_TEST_FAIL_SERVICE:-}" ]]
+    exit
+fi
+printf 'journal %s\n' "$*" >>"$FORJA_TEST_LOG"
+MOCK
+chmod +x "$mockbin/systemctl"
+cat >"$mockbin/journalctl" <<'MOCK'
+#!/usr/bin/env bash
+printf 'journal %s\n' "$*" >>"$FORJA_TEST_LOG"
+MOCK
+chmod +x "$mockbin/journalctl"
+FORJA_TEST_LOG="$tmp/service.log" PATH="$mockbin:$PATH" \
+    "$repo_root/packaging/forja-node/forja-check-services"
+if FORJA_TEST_LOG="$tmp/service-failed.log" \
+    FORJA_TEST_FAIL_SERVICE=forja-node.service PATH="$mockbin:$PATH" \
+    "$repo_root/packaging/forja-node/forja-check-services" >/dev/null 2>&1; then
+    echo 'service check unexpectedly accepted a failed QEMU service' >&2
+    exit 1
+fi
+grep -Fq 'journal -u forja-node.service -n 40 --no-pager' "$tmp/service-failed.log"
 
 echo 'Forja package contents and missing-input checks passed.'
