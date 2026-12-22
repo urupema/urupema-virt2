@@ -30,6 +30,10 @@ jobs:
           persist-credentials: false
           submodules: recursive
 
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: '3.12'
+
       - name: Build Talos metal disk with experimental module loading
         run: |
           mkdir -p "$RUNNER_TEMP/talos-out"

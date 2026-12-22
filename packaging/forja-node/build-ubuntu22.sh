@@ -12,6 +12,7 @@ sudo apt-get install -y --no-install-recommends \
     libpixman-1-dev libcap-ng-dev libattr1-dev libnuma-dev libgcrypt20-dev \
     libgnutls28-dev libseccomp-dev libzstd-dev
 
+export PYTHON="$(command -v python3)"
 export CARGO_HOME=/tmp/forja-cargo-home
 export RUSTUP_HOME=/tmp/forja-rustup-home
 curl --proto '=https' --tlsv1.2 -fsSL https://sh.rustup.rs | \
