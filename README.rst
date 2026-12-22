@@ -80,6 +80,16 @@ memory protocol. The optional ``vhost-device-input`` package selects its
 BSD-3-Clause license option. Component copyright, SPDX and license notices are
 retained; see ``src/qemu/contrib/leandro/LICENSES.md``.
 
+Forja node package
+==================
+
+The ``Build Forja node package`` GitHub Actions workflow builds a Linux x86_64
+QEMU and Leandro ZIP with systemd units and a NetworkManager bridge setup
+helper. It is an experimental runtime bundle. It does not yet build the Talos
+metal image or Leandro system extension, and Leandro's backing-client code
+currently opens GPU 0. See ``packaging/forja-node/README.md`` for prerequisites
+and these compatibility limits.
+
 Licensing
 =========
 

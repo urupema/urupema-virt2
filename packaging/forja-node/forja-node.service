@@ -1,0 +1,31 @@
+[Unit]
+Description=Forja Talos node under QEMU
+After=network-online.target forja-leandro.service
+Wants=network-online.target
+Requires=forja-leandro.service
+
+[Service]
+Type=simple
+User=forja
+Group=forja
+EnvironmentFile=/etc/forja-node/forja.env
+ExecStartPre=+-/usr/sbin/ip link del ${FORJA_TAP}
+ExecStartPre=+/usr/sbin/ip tuntap add dev ${FORJA_TAP} mode tap user forja
+ExecStartPre=+/usr/sbin/ip link set ${FORJA_TAP} master ${FORJA_BRIDGE}
+ExecStartPre=+/usr/sbin/ip link set ${FORJA_TAP} up
+ExecStart=/opt/forja-node/bin/forja-node
+ExecStopPost=+-/usr/sbin/ip link del ${FORJA_TAP}
+Restart=on-failure
+RestartSec=5
+LimitMEMLOCK=infinity
+SupplementaryGroups=kvm
+DeviceAllow=/dev/kvm rw
+DeviceAllow=/dev/vhost-net rw
+ReadWritePaths=/var/lib/forja-node /run/forja-node
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target

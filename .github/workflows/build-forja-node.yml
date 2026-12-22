@@ -1,0 +1,81 @@
+# SPDX-License-Identifier: GPL-2.0-only
+name: Build Forja node package
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/build-forja-node.yml'
+      - 'packaging/forja-node/**'
+      - 'src/qemu/**'
+      - 'COPYING'
+      - 'tests/test-forja-package.sh'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: forja-node-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+          submodules: recursive
+
+      - name: Install QEMU build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            build-essential clang libclang-dev pkg-config python3 python3-venv \
+            ninja-build meson git zlib1g-dev libglib2.0-dev libfdt-dev \
+            libpixman-1-dev libcap-ng-dev libattr1-dev liburing-dev libaio-dev \
+            libnuma-dev libslirp-dev libgcrypt20-dev libgnutls28-dev libssh-dev \
+            libusb-1.0-0-dev libepoxy-dev libdrm-dev libgbm-dev libudev-dev \
+            libcapstone-dev libjpeg-dev libpng-dev liblzo2-dev libzstd-dev \
+            libcurl4-gnutls-dev libseccomp-dev libvdeplug-dev libspice-protocol-dev \
+            libspice-server-dev libvirglrenderer-dev libfuse3-dev libnfs-dev \
+            libiscsi-dev libiscsi7 libslirp0 liburing2 zip unzip
+
+      - name: Configure and build QEMU for x86_64 KVM nodes
+        run: |
+          make configure BUILD_DIR=build/forja-node \
+            QEMU_CONFIGURE_ARGS='--target-list=x86_64-softmmu --enable-kvm --disable-docs --disable-werror --prefix=/opt/forja-node'
+          make build BUILD_DIR=build/forja-node
+
+      - name: Install QEMU into package staging tree
+        run: |
+          mkdir -p "$RUNNER_TEMP/forja-stage"
+          DESTDIR="$RUNNER_TEMP/forja-stage" ninja -C build/forja-node install
+
+      - name: Build Leandro backend
+        working-directory: src/qemu/contrib/leandro
+        run: cargo build --locked --release -p vhost-user-nvrm
+
+      - name: Stage backend and create ZIP
+        run: |
+          install -m 0755 src/qemu/contrib/leandro/target/release/vhost-user-nvrm \
+            "$RUNNER_TEMP/forja-stage/opt/forja-node/bin/vhost-user-nvrm"
+          packaging/forja-node/package.sh "$RUNNER_TEMP/forja-stage" \
+            "$RUNNER_TEMP/forja-node-linux-x86_64.zip"
+
+      - name: Validate archive and package contract
+        run: |
+          unzip -t "$RUNNER_TEMP/forja-node-linux-x86_64.zip"
+          tests/test-forja-package.sh
+          sha256sum "$RUNNER_TEMP/forja-node-linux-x86_64.zip" > "$RUNNER_TEMP/forja-node-linux-x86_64.zip.sha256"
+
+      - uses: actions/upload-artifact@0b7f8abb1508181956e8e162db84b466c27e18ce # v4
+        with:
+          name: forja-node-linux-x86_64
+          path: |
+            ${{ runner.temp }}/forja-node-linux-x86_64.zip
+            ${{ runner.temp }}/forja-node-linux-x86_64.zip.sha256
+          if-no-files-found: error
+          retention-days: 30

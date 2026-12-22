@@ -1,0 +1,26 @@
+[Unit]
+Description=Leandro NVIDIA vhost-user backend for Forja Talos node
+After=local-fs.target nvidia-persistenced.service
+RequiresMountsFor=/dev/nvidiactl
+Before=forja-node.service
+
+[Service]
+Type=simple
+User=root
+Group=forja
+EnvironmentFile=/etc/forja-node/forja.env
+RuntimeDirectory=forja-node
+RuntimeDirectoryMode=0750
+ExecStart=/opt/forja-node/bin/vhost-user-nvrm --nvrm ${FORJA_NVRM_SOCKET}
+Restart=on-failure
+RestartSec=3
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+ReadWritePaths=/run/forja-node
+# Leandro opens NVIDIA nodes by guest-selected device index. Keep the backend
+# able to access all NVIDIA nodes; current backing-client paths still use GPU 0.
+
+[Install]
+WantedBy=multi-user.target

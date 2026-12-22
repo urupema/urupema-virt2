@@ -1,0 +1,46 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+env_file=/etc/forja-node/forja.env
+if [[ -r $env_file ]]; then
+    # shellcheck disable=SC1090
+    source "$env_file"
+fi
+: "${FORJA_VM_NAME:=forja-node}"
+: "${FORJA_RAM:=16G}"
+: "${FORJA_CPUS:=4}"
+: "${FORJA_DISK:=/var/lib/forja-node/talos.qcow2}"
+: "${FORJA_DISK_SIZE:=200G}"
+: "${FORJA_TALOS_IMAGE:=/var/lib/forja-node/talos-base.raw}"
+: "${FORJA_NVRM_SOCKET:=/run/forja-node/leandro.sock}"
+: "${FORJA_NVRM_QUEUES:=2}"
+: "${FORJA_NVRM_QUEUE_SIZE:=256}"
+: "${FORJA_TAP:=forja-tap0}"
+
+qemu=/opt/forja-node/bin/qemu-system-x86_64
+qemu_img=/opt/forja-node/bin/qemu-img
+[[ -x $qemu && -x $qemu_img ]] || { echo 'QEMU binaries are missing' >&2; exit 1; }
+[[ -S $FORJA_NVRM_SOCKET ]] || { echo "Leandro socket missing: $FORJA_NVRM_SOCKET" >&2; exit 1; }
+[[ -e $FORJA_TALOS_IMAGE ]] || { echo "Talos disk image missing: $FORJA_TALOS_IMAGE" >&2; exit 1; }
+[[ -c /dev/kvm ]] || { echo '/dev/kvm is unavailable' >&2; exit 1; }
+[[ -e /dev/nvidiactl ]] || { echo 'host NVIDIA driver devices are unavailable' >&2; exit 1; }
+
+install -d -m 0750 "$(dirname -- "$FORJA_DISK")"
+if [[ ! -e $FORJA_DISK ]]; then
+    "$qemu_img" convert -p -f raw -O qcow2 "$FORJA_TALOS_IMAGE" "$FORJA_DISK"
+    "$qemu_img" resize "$FORJA_DISK" "$FORJA_DISK_SIZE"
+fi
+
+exec "$qemu" \
+    -name "$FORJA_VM_NAME" \
+    -machine q35,accel=kvm \
+    -cpu host -smp "$FORJA_CPUS" -m "$FORJA_RAM" \
+    -object memory-backend-memfd,id=mem,size="$FORJA_RAM",share=on \
+    -numa node,memdev=mem \
+    -drive "if=none,id=state,format=qcow2,file=$FORJA_DISK" \
+    -device virtio-blk-pci,drive=state,bootindex=1 \
+    -chardev "socket,id=leandro,path=$FORJA_NVRM_SOCKET" \
+    -device "vhost-user-test-device-pci,chardev=leandro,virtio-id=60,num_vqs=$FORJA_NVRM_QUEUES,vq_size=$FORJA_NVRM_QUEUE_SIZE" \
+    -netdev "tap,id=net0,ifname=$FORJA_TAP,script=no,downscript=no,vhost=on" \
+    -device virtio-net-pci,netdev=net0 \
+    -display none -serial mon:stdio -no-reboot
