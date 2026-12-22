@@ -77,10 +77,10 @@ jobs:
           if-no-files-found: error
           retention-days: 30
 
-  verify-on-self-hosted:
-    name: Runtime smoke test on self-hosted Ubuntu
+  verify-runtime:
+    name: Runtime smoke test on Ubuntu 22.04
     needs: build
-    runs-on: [self-hosted, linux, x64]
+    runs-on: ubuntu-22.04
     timeout-minutes: 20
     steps:
       - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7
@@ -162,12 +162,12 @@ jobs:
           echo 'VirtIO-NVRM ID 60 initialized; QEMU then reported the expected missing test backend.'
           rm -f "$socket" "$log"
 
-          if systemctl --user show-environment >/dev/null 2>&1; then
-            systemd-run --user --wait --collect \
+          if sudo -n systemctl show-environment >/dev/null 2>&1; then
+            sudo -n systemd-run --system --wait --collect \
               --unit="forja-qemu-smoke-${GITHUB_RUN_ID}" \
               "$package/opt/forja-node/bin/qemu-img" --version
           else
-            echo 'No user systemd manager is available; skipping systemd-run smoke test.'
+            echo 'No system systemd manager is available; skipping systemd-run smoke test.'
           fi
 
           disk="$RUNNER_TEMP/forja-runtime-check.qcow2"
