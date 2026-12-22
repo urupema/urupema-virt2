@@ -3,6 +3,7 @@ set -euo pipefail
 
 [[ $EUID -eq 0 ]] || { echo 'Run this installer as root.' >&2; exit 1; }
 root=$(cd -- "$(dirname -- "$0")" && pwd)
+"$root/forja-remove-previous"
 "$root/forja-install-deps"
 install -d -m 0755 /opt/forja-node /etc/forja-node /var/lib/forja-node
 cp -a "$root/opt/forja-node/." /opt/forja-node/

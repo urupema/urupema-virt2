@@ -42,6 +42,7 @@ install -m 0644 "$repo_root/packaging/forja-node/forja-node.service" "$stage/etc
 install -m 0644 "$repo_root/packaging/forja-node/forja.env.example" "$stage/etc/forja-node/forja.env.example"
 install -m 0755 "$repo_root/packaging/forja-node/install.sh" "$stage/install.sh"
 install -m 0755 "$repo_root/packaging/forja-node/forja-install-deps" "$stage/forja-install-deps"
+install -m 0755 "$repo_root/packaging/forja-node/forja-remove-previous" "$stage/forja-remove-previous"
 install -m 0755 "$repo_root/packaging/forja-node/forja-check-services" "$stage/forja-check-services"
 install -m 0644 "$repo_root/packaging/forja-node/README.md" "$stage/README.md"
 install -m 0644 "$repo_root/packaging/forja-node/TALOS-NOTICE.txt" "$stage/TALOS-NOTICE.txt"
@@ -51,5 +52,6 @@ mkdir -p "$(dirname -- "$2")"
 rm -f -- "$2"
 (
     cd "$stage"
-    zip -qr "$2" opt etc install.sh forja-install-deps forja-check-services README.md TALOS-NOTICE.txt COPYING
+    zip -qr "$2" opt etc install.sh forja-install-deps forja-remove-previous \
+        forja-check-services README.md TALOS-NOTICE.txt COPYING
 )

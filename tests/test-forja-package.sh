@@ -35,6 +35,7 @@ for path in \
     etc/forja-node/forja.env.example \
     install.sh \
     forja-install-deps \
+    forja-remove-previous \
     forja-check-services \
     README.md \
     TALOS-NOTICE.txt \
@@ -102,5 +103,8 @@ grep -Fq 'UMask=0007' "$repo_root/packaging/forja-node/forja-leandro.service"
 grep -Fq 'ExecStartPost=/usr/bin/chmod 0660 ${FORJA_NVRM_SOCKET}' \
     "$repo_root/packaging/forja-node/forja-leandro.service"
 grep -Fq 'chmod 0660 "$FORJA_NVRM_SOCKET"' "$repo_root/packaging/forja-node/install.sh"
+grep -Fq 'rm -rf /opt/forja-node' "$repo_root/packaging/forja-node/forja-remove-previous"
+grep -Fq 'rm -f /etc/systemd/system/forja-node.service' \
+    "$repo_root/packaging/forja-node/forja-remove-previous"
 
 echo 'Forja package contents and missing-input checks passed.'

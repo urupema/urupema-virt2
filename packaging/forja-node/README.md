@@ -22,7 +22,7 @@ cd forja-node
 sudo ./install.sh
 ```
 
-The installer verifies and unpacks the Talos image, detects the default-route uplink, asks before changing host networking, and enables both services. The bridge helper supports DHCP connections managed by NetworkManager and stops without changes for static addressing or unsupported network managers. Verify the node remains reachable after bridge creation.
+The installer first stops and disables the previous Forja services, replaces their systemd units, and removes the previous `/opt/forja-node` binaries. It preserves `/etc/forja-node/forja.env` and `/var/lib/forja-node`, including the VM disk. It then verifies and unpacks the Talos image, detects the default-route uplink, asks before changing host networking, and enables both services. The bridge helper supports DHCP connections managed by NetworkManager and stops without changes for static addressing or unsupported network managers. Verify the node remains reachable after bridge creation.
 
 Edit `/etc/forja-node/forja.env`. The QEMU service creates `/var/lib/forja-node/talos.qcow2` as a sparse disk with a 200 GB virtual capacity. It uses `FORJA_RAM` for both guest RAM and the shared-memory backend.
 

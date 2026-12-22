@@ -1,0 +1,17 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+if [[ $EUID -ne 0 ]]; then
+    echo 'Run previous-install cleanup as root.' >&2
+    exit 1
+fi
+
+systemctl stop forja-node.service >/dev/null 2>&1 || true
+systemctl stop forja-leandro.service >/dev/null 2>&1 || true
+systemctl disable forja-node.service forja-leandro.service >/dev/null 2>&1 || true
+
+rm -f /etc/systemd/system/forja-node.service \
+    /etc/systemd/system/forja-leandro.service
+systemctl daemon-reload
+
+rm -rf /opt/forja-node
