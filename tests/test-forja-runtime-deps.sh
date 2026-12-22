@@ -15,10 +15,16 @@ MOCK
 chmod +x "$mockbin/apt-get"
 cat >"$mockbin/apt-cache" <<'MOCK'
 #!/usr/bin/env bash
-if [[ ${FORJA_TEST_T64:-0} == 1 ]]; then
-    [[ $2 == *t64 ]]
+if [[ $1 != policy ]]; then
+    echo "unexpected apt-cache command: $*" >&2
+    exit 2
+fi
+if [[ ${FORJA_TEST_T64:-0} == 1 && $2 == *t64 ]]; then
+    printf '%s\n' "$2:" '  Installed: (none)' '  Candidate: 1.0'
+elif [[ $2 == *t64 ]]; then
+    printf '%s\n' "$2:" '  Installed: (none)' '  Candidate: (none)'
 else
-    [[ $2 != *t64 ]]
+    printf '%s\n' "$2:" '  Installed: (none)' '  Candidate: 1.0'
 fi
 MOCK
 chmod +x "$mockbin/apt-cache"

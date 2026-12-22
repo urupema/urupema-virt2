@@ -8,9 +8,10 @@ fi
 
 apt-get update
 apt_package() {
-    local package
+    local candidate package
     for package in "$@"; do
-        if apt-cache show "$package" >/dev/null 2>&1; then
+        candidate=$(apt-cache policy "$package" | awk '$1 == "Candidate:" { print $2; exit }')
+        if [[ -n $candidate && $candidate != '(none)' ]]; then
             printf '%s' "$package"
             return 0
         fi
