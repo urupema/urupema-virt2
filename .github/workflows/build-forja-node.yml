@@ -97,8 +97,9 @@ jobs:
           unzip -t "$artifact"
           mkdir -p "$package"
           unzip -q "$artifact" -d "$package"
-          mkdir -p "$package/usr/sbin" "$package/etc/forja-node"
+          mkdir -p "$package/usr/sbin" "$package/usr/bin" "$package/etc/forja-node"
           install -m 0755 "$(command -v ip)" "$package/usr/sbin/ip"
+          install -m 0755 "$(command -v chmod)" "$package/usr/bin/chmod"
           install -m 0644 "$package/etc/forja-node/forja.env.example" \
             "$package/etc/forja-node/forja.env"
           systemd-analyze --root="$package" verify \
