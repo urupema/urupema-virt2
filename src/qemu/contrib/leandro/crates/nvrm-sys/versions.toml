@@ -32,6 +32,13 @@ manifest = "sha256:0015de9781e0ae0511f0e6735e63ef5bb3b021f8c78e7f8ccb7b95e76b97b
 layout = "v580"
 feature = "v580"
 
+[versions."580.196.07"]
+headers = "open-gpu-kernel-modules@580.196.07"
+commit = "02e64bf229e77873c9df22ebcfed6a3e0b813206"
+manifest = "sha256:40a13674e64abe666081fad4e409cf71cefc002b9f3a5de36a86d574234d5806"
+layout = "v580_196_07"
+feature = "v580"
+
 [versions."595.99.02"]
 headers = "open-gpu-kernel-modules@595.99.02"
 commit = "e394a404108a9ce5bba988c1dddf694dabbd4a43"

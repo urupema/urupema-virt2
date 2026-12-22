@@ -1,0 +1,12 @@
+open-gpu-kernel-modules @ 580.196.07
+
+upstream:  https://github.com/NVIDIA/open-gpu-kernel-modules
+tag:       580.196.07
+commit:    02e64bf229e77873c9df22ebcfed6a3e0b813206
+licence:   as stated in COPYING beside this file (MIT/GPLv2 dual)
+headers:   98, copied verbatim
+
+The transitive closure of crates/nvrm-sys/wrapper.h under this
+version's five include roots, computed with clang -MM. Produced by
+tools/build.sh vendor-abi 580.196.07, which reproduces it exactly.
+Nothing in this directory is edited.

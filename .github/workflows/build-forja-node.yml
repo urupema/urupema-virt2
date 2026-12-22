@@ -67,7 +67,7 @@ jobs:
 
       - name: Build Leandro backend
         working-directory: src/qemu/contrib/leandro
-        run: cargo build --locked --release -p vhost-user-nvrm
+        run: cargo build --locked --release --all-features -p vhost-user-nvrm
 
       - name: Stage backend and create ZIP
         run: |

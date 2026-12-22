@@ -27,11 +27,10 @@
 # they are tagged minor releases of the same branch numbers, so they arrive
 # here as additional entries and nothing else changes.
 #
-# ONE ENTRY PER BRANCH, AND IT IS THE BRANCH'S LATEST MINOR RELEASE. An older
-# minor is supported only if its manifest MATCHES the entry, and it then needs
-# no entry of its own -- it is the same bytes. If it does not match it is not
-# supported, and that is deliberate: a refusal is recoverable and a wrong
-# offset is not.
+# Add an entry for every exact driver version that must be supported. Versions
+# in the same branch share one Cargo feature, while the generator gives each
+# measured release its own module and runtime enum variant. This allows one
+# package to support multiple minor releases without guessing their layouts.
 #
 # Do not read "branch" as "layout". Measured 2026-09-14 over twelve tags:
 # 580.167.08, 580.173.02 and 580.178.04 are identical to each other, and so
@@ -48,6 +47,10 @@
 
 [versions."580.178.04"]
 headers = "open-gpu-kernel-modules@580.178.04"
+branch  = "R580 production"
+
+[versions."580.196.07"]
+headers = "open-gpu-kernel-modules@580.196.07"
 branch  = "R580 production"
 
 [versions."595.99.02"]
@@ -316,11 +319,11 @@ P2pCapsMatrixParams = "NV0000_CTRL_SYSTEM_GET_P2P_CAPS_MATRIX_PARAMS"
 
 [footprint.renamed]
 # Renamed at 610.43.02 (nvos.h:2945, :2994 keep the old names as #defines).
-NV_NVDEC_ALLOCATION_PARAMETERS = { "580.178.04" = "NV_BSP_ALLOCATION_PARAMETERS", "595.99.02" = "NV_BSP_ALLOCATION_PARAMETERS" }
-NV_NVENC_ALLOCATION_PARAMETERS = { "580.178.04" = "NV_MSENC_ALLOCATION_PARAMETERS", "595.99.02" = "NV_MSENC_ALLOCATION_PARAMETERS" }
+NV_NVDEC_ALLOCATION_PARAMETERS = { "580.178.04" = "NV_BSP_ALLOCATION_PARAMETERS", "580.196.07" = "NV_BSP_ALLOCATION_PARAMETERS", "595.99.02" = "NV_BSP_ALLOCATION_PARAMETERS" }
+NV_NVENC_ALLOCATION_PARAMETERS = { "580.178.04" = "NV_MSENC_ALLOCATION_PARAMETERS", "580.196.07" = "NV_MSENC_ALLOCATION_PARAMETERS", "595.99.02" = "NV_MSENC_ALLOCATION_PARAMETERS" }
 # The header moved with it: ctrl0080msenc.h became ctrl0080nvenc.h. Same two
 # fields, same command number 0x801b01.
-NV0080_CTRL_NVENC_GET_CAPS_PARAMS = { "580.178.04" = "NV0080_CTRL_MSENC_GET_CAPS_PARAMS", "595.99.02" = "NV0080_CTRL_MSENC_GET_CAPS_PARAMS" }
+NV0080_CTRL_NVENC_GET_CAPS_PARAMS = { "580.178.04" = "NV0080_CTRL_MSENC_GET_CAPS_PARAMS", "580.196.07" = "NV0080_CTRL_MSENC_GET_CAPS_PARAMS", "595.99.02" = "NV0080_CTRL_MSENC_GET_CAPS_PARAMS" }
 
 # ---------------------------------------------------------------------------
 # The mediated constants

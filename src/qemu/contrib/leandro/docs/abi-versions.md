@@ -14,6 +14,7 @@
 | Driver | Cargo feature |
 |---|---|
 | 580.178.04 | `v580` |
+| 580.196.07 | `v580` |
 | 595.99.02 | `v595` |
 | 610.57.04 | `v610` |
 | 615.71.09 | `v615` |
@@ -21,13 +22,15 @@
 - The normal default is the version in [`DRIVER_VERSION`](../DRIVER_VERSION):
   615.71.09 since 2026-09-24, 610.57.04 before.
 - `vhost-user-nvrm` selects its ABI with `detect()` at start-up. Built with
-  `--features v610` in addition to the default, one binary serves a 610.57.04
-  and a 615.71.09 host.
+  `--all-features`, one binary serves every exact version listed above,
+  including both measured R580 releases. The feature is shared by releases in
+  the same branch; each exact release still has its own measured layout and
+  runtime dispatch variant.
 - Features are additive. `--all-features` includes all configured versions;
   it does not select one layout for every caller.
 - `detect()` reads the running driver and accepts an **exact configured version**
-  whose feature is enabled. Unknown minors are rejected, even if their headers
-  would produce an identical layout.
+  whose branch feature is enabled. Unknown minors are rejected, even if their
+  headers would produce an identical layout.
 - `assert_driver_version()` is the stricter check used by single-version tools:
   the running version must equal the build's default.
 - Policy: maintain selected supported branches through explicit entries. Do not

@@ -46,6 +46,8 @@ pub use stable::*;
 
 #[cfg(feature = "v580")]
 pub mod v580;
+#[cfg(feature = "v580")]
+pub mod v580_196_07;
 #[cfg(feature = "v595")]
 pub mod v595;
 #[cfg(feature = "v610")]
@@ -58,7 +60,13 @@ pub mod v615;
 pub const DRIVER_VERSION: &str = "615.71.09";
 
 /// Every driver version this crate carries a layout for, oldest first.
-pub const SUPPORTED_VERSIONS: &[&str] = &["580.178.04", "595.99.02", "610.57.04", "615.71.09"];
+pub const SUPPORTED_VERSIONS: &[&str] = &[
+    "580.178.04",
+    "580.196.07",
+    "595.99.02",
+    "610.57.04",
+    "615.71.09",
+];
 
 /// Which supported driver a running system has.
 ///
@@ -69,6 +77,9 @@ pub enum DriverVersion {
     /// 580.178.04
     #[cfg(feature = "v580")]
     V580,
+    /// 580.196.07
+    #[cfg(feature = "v580")]
+    V580_196_07,
     /// 595.99.02
     #[cfg(feature = "v595")]
     V595,
@@ -86,6 +97,8 @@ impl DriverVersion {
         match self {
             #[cfg(feature = "v580")]
             DriverVersion::V580 => "580.178.04",
+            #[cfg(feature = "v580")]
+            DriverVersion::V580_196_07 => "580.196.07",
             #[cfg(feature = "v595")]
             DriverVersion::V595 => "595.99.02",
             #[cfg(feature = "v610")]
@@ -106,6 +119,8 @@ impl DriverVersion {
         match s {
             #[cfg(feature = "v580")]
             "580.178.04" => Some(DriverVersion::V580),
+            #[cfg(feature = "v580")]
+            "580.196.07" => Some(DriverVersion::V580_196_07),
             #[cfg(feature = "v595")]
             "595.99.02" => Some(DriverVersion::V595),
             #[cfg(feature = "v610")]
@@ -345,6 +360,8 @@ pub fn dispatch<V: AbiVisitor>(version: DriverVersion, work: V) -> V::Out {
     match version {
         #[cfg(feature = "v580")]
         DriverVersion::V580 => work.visit::<V580>(),
+        #[cfg(feature = "v580")]
+        DriverVersion::V580_196_07 => work.visit::<V580_196_07>(),
         #[cfg(feature = "v595")]
         DriverVersion::V595 => work.visit::<V595>(),
         #[cfg(feature = "v610")]
@@ -426,6 +443,93 @@ impl RmAbi for V580 {
     const UVM_FREE_PARAMS_OFF_length: usize = 8;
     const UVM_FREE_PARAMS_OFF_rmStatus: usize = 16;
     type UvmUnregisterChannelParams = crate::v580::UVM_UNREGISTER_CHANNEL_PARAMS;
+    const UVM_UNREGISTER_CHANNEL_PARAMS_SIZE: u32 = 28;
+    const UVM_UNREGISTER_CHANNEL_PARAMS_OFF_gpuUuid: usize = 0;
+    const UVM_UNREGISTER_CHANNEL_PARAMS_OFF_hClient: usize = 16;
+    const UVM_UNREGISTER_CHANNEL_PARAMS_OFF_hChannel: usize = 20;
+    const UVM_UNREGISTER_CHANNEL_PARAMS_OFF_rmStatus: usize = 24;
+    const CLASS_DISPLAYLESS: Option<u32> = None;
+    const CTRL_VD_GET_DEFAULT_EDID: Option<u32> = None;
+    const CTRL_VD_GET_MAX_PIXELS: Option<u32> = None;
+    const CTRL_VD_GET_MAX_RESOLUTION: Option<u32> = None;
+    const CTRL_VD_GET_NUM_HEADS: Option<u32> = None;
+    const CTRL_VD_IS_ACTIVE: Option<u32> = None;
+    const CTRL_VD_IS_CONNECTED: Option<u32> = None;
+}
+
+/// The ABI of driver 580.196.07. See [`RmAbi`].
+#[cfg(feature = "v580")]
+#[derive(Clone, Copy, Debug)]
+pub struct V580_196_07;
+
+#[cfg(feature = "v580")]
+impl RmAbi for V580_196_07 {
+    const VERSION: DriverVersion = DriverVersion::V580_196_07;
+    type AllocChannelParams = crate::v580_196_07::NV_CHANNEL_ALLOC_PARAMS;
+    const ALLOC_CHANNEL_PARAMS_SIZE: u32 = 368;
+    const ALLOC_CHANNEL_PARAMS_OFF_hObjectError: usize = 0;
+    const ALLOC_CHANNEL_PARAMS_OFF_hObjectBuffer: usize = 4;
+    const ALLOC_CHANNEL_PARAMS_OFF_gpFifoOffset: usize = 8;
+    const ALLOC_CHANNEL_PARAMS_OFF_gpFifoEntries: usize = 16;
+    const ALLOC_CHANNEL_PARAMS_OFF_flags: usize = 20;
+    const ALLOC_CHANNEL_PARAMS_OFF_hContextShare: usize = 24;
+    const ALLOC_CHANNEL_PARAMS_OFF_hVASpace: usize = 28;
+    const ALLOC_CHANNEL_PARAMS_OFF_hUserdMemory: usize = 32;
+    const ALLOC_CHANNEL_PARAMS_OFF_userdOffset: usize = 64;
+    const ALLOC_CHANNEL_PARAMS_OFF_engineType: usize = 128;
+    const ALLOC_CHANNEL_PARAMS_OFF_cid: usize = 132;
+    const ALLOC_CHANNEL_PARAMS_OFF_subDeviceId: usize = 136;
+    const ALLOC_CHANNEL_PARAMS_OFF_hObjectEccError: usize = 140;
+    const ALLOC_CHANNEL_PARAMS_OFF_instanceMem: usize = 144;
+    const ALLOC_CHANNEL_PARAMS_OFF_userdMem: usize = 168;
+    const ALLOC_CHANNEL_PARAMS_OFF_ramfcMem: usize = 192;
+    const ALLOC_CHANNEL_PARAMS_OFF_mthdbufMem: usize = 216;
+    const ALLOC_CHANNEL_PARAMS_OFF_hPhysChannelGroup: usize = 240;
+    const ALLOC_CHANNEL_PARAMS_OFF_internalFlags: usize = 244;
+    const ALLOC_CHANNEL_PARAMS_OFF_errorNotifierMem: usize = 248;
+    const ALLOC_CHANNEL_PARAMS_OFF_eccErrorNotifierMem: usize = 272;
+    const ALLOC_CHANNEL_PARAMS_OFF_ProcessID: usize = 296;
+    const ALLOC_CHANNEL_PARAMS_OFF_SubProcessID: usize = 300;
+    const ALLOC_CHANNEL_PARAMS_OFF_encryptIv: usize = 304;
+    const ALLOC_CHANNEL_PARAMS_OFF_decryptIv: usize = 316;
+    const ALLOC_CHANNEL_PARAMS_OFF_hmacNonce: usize = 328;
+    const ALLOC_CHANNEL_PARAMS_OFF_tpcConfigID: usize = 360;
+    const ALLOC_CHANNEL_PARAMS_OFF_hHandleVASpace: usize = 368;
+    type GpuNameStringBuffer =
+        crate::v580_196_07::NV2080_CTRL_GPU_GET_NAME_STRING_PARAMS__bindgen_ty_1;
+    const GPU_NAME_STRING_BUFFER_SIZE: u32 = 128;
+    const GPU_NAME_STRING_BUFFER_OFF_ascii: usize = 0;
+    const GPU_NAME_STRING_BUFFER_OFF_unicode: usize = 0;
+    type GpuNameStringParams = crate::v580_196_07::NV2080_CTRL_GPU_GET_NAME_STRING_PARAMS;
+    const GPU_NAME_STRING_PARAMS_SIZE: u32 = 132;
+    const GPU_NAME_STRING_PARAMS_OFF_gpuNameStringFlags: usize = 0;
+    const GPU_NAME_STRING_PARAMS_OFF_gpuNameString: usize = 4;
+    type P2pCapsMatrixParams = crate::v580_196_07::NV0000_CTRL_SYSTEM_GET_P2P_CAPS_MATRIX_PARAMS;
+    const P2P_CAPS_MATRIX_PARAMS_SIZE: u32 = 1352;
+    const P2P_CAPS_MATRIX_PARAMS_OFF_grpACount: usize = 0;
+    const P2P_CAPS_MATRIX_PARAMS_OFF_grpBCount: usize = 4;
+    const P2P_CAPS_MATRIX_PARAMS_OFF_gpuIdGrpA: usize = 8;
+    const P2P_CAPS_MATRIX_PARAMS_OFF_gpuIdGrpB: usize = 40;
+    const P2P_CAPS_MATRIX_PARAMS_OFF_p2pCaps: usize = 72;
+    const P2P_CAPS_MATRIX_PARAMS_OFF_a2bOptimalReadCes: usize = 328;
+    const P2P_CAPS_MATRIX_PARAMS_OFF_a2bOptimalWriteCes: usize = 584;
+    const P2P_CAPS_MATRIX_PARAMS_OFF_b2aOptimalReadCes: usize = 840;
+    const P2P_CAPS_MATRIX_PARAMS_OFF_b2aOptimalWriteCes: usize = 1096;
+    type TsgParams = crate::v580_196_07::NV_CHANNEL_GROUP_ALLOCATION_PARAMETERS;
+    const TSG_PARAMS_SIZE: u32 = 20;
+    const TSG_PARAMS_OFF_hObjectError: usize = 0;
+    const TSG_PARAMS_OFF_hObjectEccError: usize = 4;
+    const TSG_PARAMS_OFF_hVASpace: usize = 8;
+    const TSG_PARAMS_OFF_engineType: usize = 12;
+    const TSG_PARAMS_OFF_bIsCallingContextVgpuPlugin: usize = 16;
+    const TSG_PARAMS_OFF_reserved: usize = 20;
+    const TSG_PARAMS_OFF_internalFlags: usize = 20;
+    type UvmFreeParams = crate::v580_196_07::UVM_FREE_PARAMS;
+    const UVM_FREE_PARAMS_SIZE: u32 = 24;
+    const UVM_FREE_PARAMS_OFF_base: usize = 0;
+    const UVM_FREE_PARAMS_OFF_length: usize = 8;
+    const UVM_FREE_PARAMS_OFF_rmStatus: usize = 16;
+    type UvmUnregisterChannelParams = crate::v580_196_07::UVM_UNREGISTER_CHANNEL_PARAMS;
     const UVM_UNREGISTER_CHANNEL_PARAMS_SIZE: u32 = 28;
     const UVM_UNREGISTER_CHANNEL_PARAMS_OFF_gpuUuid: usize = 0;
     const UVM_UNREGISTER_CHANNEL_PARAMS_OFF_hClient: usize = 16;
