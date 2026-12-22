@@ -13,8 +13,14 @@ if [[ -z $uplink ]]; then
     uplink=$(ip -o route show default | awk 'NR == 1 { for (i=1; i<=NF; i++) if ($i == "dev") { print $(i+1); exit } }')
 fi
 [[ -n $uplink ]] || { echo 'Could not identify the default-route interface; pass it as the first argument.' >&2; exit 1; }
-[[ $uplink != lo && $uplink != "$bridge" ]] || { echo "Invalid uplink: $uplink" >&2; exit 1; }
 command -v nmcli >/dev/null || { echo 'This setup currently requires NetworkManager (nmcli).' >&2; exit 1; }
+bridge_connection="${bridge}-connection"
+port_connection="${bridge}-port-${uplink}"
+if [[ $uplink == "$bridge" ]] && nmcli -t -f NAME connection show | grep -Fxq "$bridge_connection"; then
+    echo "Bridge $bridge is already the default-route interface; leaving the existing network in place."
+    exit 0
+fi
+[[ $uplink != lo && $uplink != "$bridge" ]] || { echo "Invalid uplink: $uplink" >&2; exit 1; }
 
 connection=$(nmcli -g GENERAL.CONNECTION device show "$uplink" 2>/dev/null || true)
 [[ -n $connection && $connection != -- ]] || { echo "No active NetworkManager connection on $uplink." >&2; exit 1; }
@@ -28,8 +34,6 @@ printf 'Detected uplink %s using DHCP connection %s; bridge %s will replace it a
 read -r -p 'Create the bridge and migrate this DHCP connection now? [y/N] ' answer
 [[ $answer == y || $answer == Y ]] || { echo 'No changes made.'; exit 1; }
 
-bridge_connection="${bridge}-connection"
-port_connection="${bridge}-port-${uplink}"
 old_autoconnect=$(nmcli -g connection.autoconnect connection show "$connection")
 restore_network() {
     nmcli connection modify "$bridge_connection" connection.autoconnect no >/dev/null 2>&1 || true

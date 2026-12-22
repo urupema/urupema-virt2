@@ -47,5 +47,6 @@ fi
 [[ -e /dev/nvidiactl ]] || { echo 'Install a supported NVIDIA host driver and rerun install.sh.' >&2; exit 1; }
 systemctl daemon-reload
 /opt/forja-node/bin/forja-setup-host
-systemctl enable --now forja-leandro.service forja-node.service
+systemctl enable forja-leandro.service forja-node.service
+systemctl restart forja-leandro.service forja-node.service
 echo 'QEMU and Talos are running. Talos boots in maintenance mode until a valid machine configuration is applied.'

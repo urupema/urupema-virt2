@@ -54,4 +54,22 @@ if "$package_script" "$stage/missing" "$tmp/invalid.zip" >/dev/null 2>&1; then
     exit 1
 fi
 
+mockbin="$tmp/mockbin"
+mkdir -p "$mockbin"
+cat >"$mockbin/ip" <<'MOCK'
+#!/usr/bin/env bash
+printf 'default via 192.0.2.1 dev forja-br0 proto dhcp\n'
+MOCK
+cat >"$mockbin/nmcli" <<'MOCK'
+#!/usr/bin/env bash
+printf 'forja-br0-connection\n'
+MOCK
+chmod +x "$mockbin/ip" "$mockbin/nmcli"
+PATH="$mockbin:$PATH" "$repo_root/packaging/forja-node/forja-setup-host" \
+    >"$tmp/bridge-output"
+if ! grep -Fq 'already the default-route interface' "$tmp/bridge-output"; then
+    echo 'bridge setup did not accept an already-configured default bridge' >&2
+    exit 1
+fi
+
 echo 'Forja package contents and missing-input checks passed.'
