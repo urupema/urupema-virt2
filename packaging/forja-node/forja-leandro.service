@@ -15,10 +15,8 @@ ExecStart=/opt/forja-node/bin/vhost-user-nvrm --nvrm ${FORJA_NVRM_SOCKET}
 Restart=on-failure
 RestartSec=3
 NoNewPrivileges=true
-ProtectSystem=strict
-ProtectHome=true
-PrivateTmp=true
-ReadWritePaths=/run/forja-node
+# Avoid mount-namespace sandbox directives: some host systemd setups reject
+# them with 226/NAMESPACE before the backend can start.
 # Leandro opens NVIDIA nodes by guest-selected device index. Keep the backend
 # able to access all NVIDIA nodes; current backing-client paths still use GPU 0.
 

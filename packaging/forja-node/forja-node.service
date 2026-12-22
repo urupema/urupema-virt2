@@ -21,11 +21,10 @@ LimitMEMLOCK=infinity
 SupplementaryGroups=kvm
 DeviceAllow=/dev/kvm rw
 DeviceAllow=/dev/vhost-net rw
-ReadWritePaths=/var/lib/forja-node /run/forja-node
+DeviceAllow=/dev/net/tun rw
 NoNewPrivileges=true
-ProtectSystem=strict
-ProtectHome=true
-PrivateTmp=true
+# Avoid filesystem namespace directives so the privileged TAP setup runs on
+# hosts which restrict systemd mount namespaces.
 
 [Install]
 WantedBy=multi-user.target
